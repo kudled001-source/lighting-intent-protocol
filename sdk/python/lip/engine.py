@@ -12,6 +12,7 @@ from typing import Any
 
 from .adapters.base import Adapter
 from .adapters.simulated import SimulatedAdapter
+from .compliance.checker import ComplianceChecker
 from .errors import LIPError, ScopeError, ValidationError
 from .models import SOURCE_RANK, Action, Capability, ExecutionPlan, Intent
 from .validator import Validator
@@ -24,9 +25,15 @@ def _utcnow() -> datetime:
 class LIPEngine:
     """In-memory reference implementation of the LIP semantic layer."""
 
-    def __init__(self, adapter: Adapter | None = None, validator: Validator | None = None) -> None:
+    def __init__(
+        self,
+        adapter: Adapter | None = None,
+        validator: Validator | None = None,
+        compliance: ComplianceChecker | None = None,
+    ) -> None:
         self.adapter = adapter or SimulatedAdapter()
         self.validator = validator or Validator()
+        self.compliance = compliance or ComplianceChecker()
         self._capabilities: dict[str, Capability] = {}
         self._intents: dict[str, Intent] = {}
         self._explanations: dict[str, dict[str, Any]] = {}
@@ -193,6 +200,26 @@ class LIPEngine:
                 suggestions.append("Raise tier / use a stronger source, or release the winning intent first")
                 continue
 
+            # Photobiological / flicker compliance is a hard constraint (§2).
+            # Checked on the winning (effective) intent so a high-tier safety
+            # intent can never be executed on a non-compliant device.
+            report = self.compliance.check(cap.to_dict(), winner.to_dict())
+            if not report.compliant:
+                for v in report.errors:
+                    conflicts.append(f"{cap.id}: [{v.code}] {v.message}")
+                suggestions.append(
+                    "Device fails photobiological/flicker compliance; "
+                    "use a compliant device or relax the requirement"
+                )
+                trace_devices.append(
+                    {
+                        "device": cap.id,
+                        "winner": winner.intent_id,
+                        "compliance": report.to_dict(),
+                    }
+                )
+                continue
+
             try:
                 action = self.adapter.map(winner, cap)
                 self.adapter.apply(action)
@@ -207,6 +234,7 @@ class LIPEngine:
                 {
                     "device": cap.id,
                     "winner": winner.intent_id,
+                    "compliance": report.to_dict(),
                     "candidates": [
                         {"id": c.intent_id, "tier": c.tier, "source": c.source} for c in ordered
                     ],

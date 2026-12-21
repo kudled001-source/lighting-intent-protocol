@@ -64,7 +64,7 @@ adapters/          Protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) + doc
 # 1. Install the only core dependency
 pip install jsonschema
 
-# 2. Run the SDK tests (14 tests)
+# 2. Run the SDK tests (56 tests)
 python -m unittest discover -s sdk/python/tests -v
 
 # 3. Start the REST service
@@ -81,7 +81,7 @@ python server/mcp/server.py
 # 5. Natural-language end-to-end demo (web UI)
 python examples/nl-demo/app.py     # open http://localhost:8012
 
-# Run all tests (44 total)
+# Run all tests (72 total)
 python -m unittest discover -s sdk/python/tests
 python -m unittest discover -s server/tests
 python -m unittest discover -s examples/nl-demo/tests
@@ -103,9 +103,10 @@ cat docs/lip-v0.1-core-design.md
 ## Status
 
 **v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service, MCP
-server, natural-language demo and real-protocol adapter skeletons (DALI/D4i,
-Matter, DMX/sACN) are implemented and tested (44 tests passing). Hardware
-integration via `Transport`; actual frame transmission is left to gateways.
+server, natural-language demo, real-protocol adapter skeletons (DALI/D4i,
+Matter, DMX/sACN) and automated photobiological/flicker compliance checks
+(IEC 62471, IEEE 1789, IEC TR 61547) are implemented and tested (72 tests passing).
+Hardware integration via `Transport`; actual frame transmission is left to gateways.
 See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
 
 Contributions and discussion are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

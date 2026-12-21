@@ -8,12 +8,12 @@
 - [x] Simulated adapter (intent → parameters, constraint clamping)
 - [x] REST reference implementation (FastAPI, 6 endpoints)
 - [x] MCP server reference implementation (5 tools, v1/v2 compatible)
-- [x] Test suite (44 tests: 28 SDK incl. 14 adapter + 7 REST/MCP e2e + 9 NL demo)
+- [x] Test suite (72 tests: 56 SDK incl. 14 adapter + 28 compliance + 7 REST/MCP e2e + 9 NL demo)
 - [x] Schema validation CI (already configured)
 - [x] End-to-end demo: natural language → LIP → simulated luminaires (web UI)
 - [x] Real protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) + Transport abstraction
+- [x] Photobiological / flicker automated compliance checks — IEC 62471, IEEE 1789, IEC TR 61547-1/-2 (spec §9.6)
 - [ ] Hardware integration: real gateways implementing Transport (serial/UDP/vendor SDK)
-- [ ] Photobiological / flicker automated compliance checks (v0.3)
 
 ## v0.2 — Context layer
 - Standardized context semantics: presence, space, environment, energy, wellbeing
@@ -21,12 +21,13 @@
 
 ## v0.3 — Adaptive loop
 - Explainability traces, rollback, learning feedback
-- Automated safety compliance checks
+- Measurement feedback loop (telemetry → compliance re-evaluation)
 
 ## Beyond
 - [x] Priority authority model (tier, spec §9.2) — done in v0.1
 - [x] Intent TTL / expiry semantics (spec §9.3) — done in v0.1
 - [x] Multi-tenant scope isolation (spec §9.4) — done in v0.1
+- [x] Photobiological / flicker automated compliance (spec §9.6) — done in v0.1
 - [ ] Capability tag taxonomy (schema.org-style)
 - [ ] Certification discussion / conformance suite (spec §9.5)
 - [ ] Context layer adapters (presence, environment sensors)

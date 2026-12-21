@@ -87,7 +87,19 @@
       "properties": {
         "max_power_w": { "type": "number", "minimum": 0 },
         "flicker_pst_lm_max": { "type": "number", "minimum": 0 },
-        "photobiological_risk_group": { "enum": ["RG0", "RG1", "RG2", "RG3"] }
+        "photobiological_risk_group": { "enum": ["RG0", "RG1", "RG2", "RG3"] },
+        "photometry": {
+          "type": "object",
+          "description": "Measured optical safety data (IEC 62471 / IEEE 1789 / IEC TR 61547-1/-2). Enables automated compliance checks (see 9.6).",
+          "properties": {
+            "lb_w_m2_sr": { "type": "number", "minimum": 0, "description": "Blue-light weighted radiance (W·m^-2·sr^-1), IEC 62471" },
+            "exposure_time_s": { "type": "number", "minimum": 0, "description": "Alternative to lb_w_m2_sr: max permissible exposure time (s)" },
+            "flicker_percent": { "type": "number", "minimum": 0, "maximum": 100, "description": "Percent flicker / modulation depth (%)" },
+            "flicker_frequency_hz": { "type": "number", "minimum": 0, "description": "Modulation frequency (Hz)" },
+            "pst_lm": { "type": "number", "minimum": 0, "description": "Short-term flicker severity, IEC TR 61547-1" },
+            "svm": { "type": "number", "minimum": 0, "description": "Stroboscopic visibility measure, IEC TR 61547-2" }
+          }
+        }
       }
     },
     "bridge": {

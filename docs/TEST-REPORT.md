@@ -4,7 +4,7 @@
 - **版本**：v0.1 Draft
 - **测试日期**：2026-12-21
 - **仓库**：https://github.com/kudled001-source/lighting-intent-protocol
-- **对应提交**：`6440493`（自然语言端到端 Demo）
+- **对应提交**：光生物安全与频闪自动合规判定
 
 ---
 
@@ -12,22 +12,23 @@
 
 | 指标 | 结果 |
 |---|---|
-| 测试用例总数 | **44** |
-| 通过 | **44** |
+| 测试用例总数 | **72** |
+| 通过 | **72** |
 | 失败 | 0 |
 | 错误 | 0 |
 | 跳过 | 0 |
 | 通过率 | **100%** |
-| 总执行耗时 | ≈ 2.1 s（三套件独立运行合计） |
+| 总执行耗时 | ≈ 2.3 s（三套件独立运行合计） |
 
-四个测试分组全部通过，覆盖 LIP 协议核心引擎、硬件适配器骨架、REST 服务、MCP Server 以及自然语言端到端 Demo。
+四个测试分组全部通过，覆盖 LIP 协议核心引擎、硬件适配器骨架、光生物安全与频闪合规判定、REST 服务、MCP Server 以及自然语言端到端 Demo。
 
 | 测试套件 | 路径 | 用例数 | 通过 | 耗时 |
 |---|---|---:|---:|---:|
-| SDK 核心库（含适配器） | `sdk/python/tests` | 28 | 28 | ≈ 506 ms |
+| SDK 核心库（含适配器） | `sdk/python/tests/test_engine.py` + `test_adapters.py` | 28 | 28 | ≈ 506 ms |
+| 合规判定（新增） | `sdk/python/tests/test_compliance.py` | 28 | 28 | ≈ 200 ms |
 | REST / MCP 服务 | `server/tests` | 7 | 7 | ≈ 1.15 s |
 | 自然语言 Demo | `examples/nl-demo/tests` | 9 | 9 | ≈ 500 ms |
-| **合计** | | **44** | **44** | **≈ 2.1 s** |
+| **合计** | | **72** | **72** | **≈ 2.3 s** |
 
 > 说明：各套件首个用例耗时偏高（SDK 首个 ≈115 ms、REST/MCP 首个 ≈786 ms）为模块冷启动开销（jsonschema / FastAPI TestClient 首次初始化），非用例本身逻辑耗时。
 
@@ -94,19 +95,54 @@
 | 27 | `TestRegistryAndRouter.test_unknown_protocol_falls_back` | 未知协议回退到模拟适配器 | PASS |
 | 28 | `TestRegistryAndRouter.test_release_works` | release 生成 RECALL_MAX_LEVEL | PASS |
 
+### 3.1c 光生物安全与频闪合规判定（28 个，`sdk/python/tests/test_compliance.py`）
+
+验证 IEC 62471 / IEEE 1789 / IEC TR 61547 判定、双向校验、fail-closed 与引擎执行前拦截（规范 §9.6）。
+
+| # | 用例 | 验证点 | 结果 | 耗时 |
+|---:|---|---|:---:|---:|
+| 29 | `TestPhotobioClassification.test_luminance_boundaries` | IEC 62471：L_B 各级边界（100/10⁴/4×10⁶）映射 RG0–RG3 | PASS | 0.1 ms |
+| 30 | `TestPhotobioClassification.test_exposure_time_boundaries` | 暴露时间边界（10000/100/0.25 s）映射风险组 | PASS | 0.0 ms |
+| 31 | `TestPhotobioClassification.test_exposure_time_inverse` | t_max = 10⁶/L_B 反算正确性 | PASS | 0.0 ms |
+| 32 | `TestPhotobioClassification.test_severity_ordering` | 风险组严重度偏序（RG0<RG1<...） | PASS | 0.0 ms |
+| 33 | `TestPhotobioClassification.test_negative_luminance_rejected` | 负 L_B 输入被拒绝 | PASS | 0.0 ms |
+| 34 | `TestFlickerAssessment.test_ieee1789_limits` | IEEE 1789 RP1 曲线（0.025f/0.08f/1250Hz） | PASS | 0.0 ms |
+| 35 | `TestFlickerAssessment.test_noel_curve` | IEEE 1789 RP2 无影响级曲线 | PASS | 0.0 ms |
+| 36 | `TestFlickerAssessment.test_assess_pass_and_fail` | 频闪判定通过/失败/无限制区 | PASS | 0.0 ms |
+| 37 | `TestFlickerAssessment.test_percent_flicker` | 波动深度百分比计算（边界 0%/50%/100%） | PASS | 0.0 ms |
+| 38 | `TestFlickerAssessment.test_pst_svm_limits` | PstLM/SVM ≤1.0 限值判定 | PASS | 0.0 ms |
+| 39 | `TestFlickerAssessment.test_invalid_frequency` | 非法频率（0Hz）被拒绝 | PASS | 0.0 ms |
+| 40 | `TestComplianceChecker.test_backwards_compatible_no_data` | 无光学数据时兼容通过（无回归） | PASS | 0.1 ms |
+| 41 | `TestComplianceChecker.test_understated_risk_group_is_error` | 虚标风险组（声明 RG0 实测 RG1）判违规 | PASS | 0.0 ms |
+| 42 | `TestComplianceChecker.test_consistent_risk_group_passes` | 声明与实测一致时通过 | PASS | 0.0 ms |
+| 43 | `TestComplianceChecker.test_ieee1789_failure_is_error` | IEEE 1789 超限判违规 | PASS | 0.0 ms |
+| 44 | `TestComplianceChecker.test_pst_and_svm_failure` | PstLM/SVM 超限判违规 | PASS | 0.0 ms |
+| 45 | `TestComplianceChecker.test_declared_pst_ceiling_enforced` | 实测 PstLM 超设备声明上限判违规 | PASS | 0.0 ms |
+| 46 | `TestComplianceChecker.test_intent_max_risk_group_fail` | 意图要求 max_risk_group 不满足被拒 | PASS | 0.0 ms |
+| 47 | `TestComplianceChecker.test_intent_max_risk_group_pass` | 意图要求满足时通过 | PASS | 0.0 ms |
+| 48 | `TestComplianceChecker.test_fail_closed_on_missing_measurement` | 缺测量数据时 fail-closed 拒绝 | PASS | 0.0 ms |
+| 49 | `TestComplianceChecker.test_intent_max_svm` | 意图 max_svm 双向判定 | PASS | 0.0 ms |
+| 50 | `TestComplianceChecker.test_require_low_flicker_risk` | require_low_flicker_risk 双向判定 | PASS | 0.0 ms |
+| 51 | `TestComplianceChecker.test_high_group_declared_warning_not_blocking` | 声明 RG2 无实测为 warning 不阻断 | PASS | 0.0 ms |
+| 52 | `TestEngineComplianceIntegration.test_noncompliant_device_is_not_executed` | 引擎拦截不合规设备（status=conflict） | PASS | 11.9 ms |
+| 53 | `TestEngineComplianceIntegration.test_compliant_device_is_executed` | 合规设备正常执行（status=applied） | PASS | 151.7 ms |
+| 54 | `TestEngineComplianceIntegration.test_safety_intent_cannot_override_compliance` | tier=0 安全意图也不能越过合规 | PASS | 11.9 ms |
+| 55 | `TestEngineComplianceIntegration.test_intent_requirement_filters_device` | 意图侧合规要求筛选设备 | PASS | 11.6 ms |
+| 56 | `TestEngineComplianceIntegration.test_explanation_records_compliance` | 合规判定写入可解释轨迹 | PASS | 12.8 ms |
+
 ### 3.2 REST / MCP 服务（7 个，`server/tests/test_servers.py`）
 
 验证参考服务的真实 HTTP 端点与 MCP 工具注册、调用链路。
 
 | # | 用例 | 验证点 | 结果 | 耗时 |
 |---:|---|---|:---:|---:|
-| 29 | `TestRESTServer.test_health` | `GET /health` 返回 ok | PASS | 3.5 ms |
-| 30 | `TestRESTServer.test_list_capabilities` | `GET /lip/v1/capabilities` 返回设备列表 | PASS | 3.0 ms |
-| 31 | `TestRESTServer.test_apply_intent` | `POST /lip/v1/intents` 执行意图返回 applied | PASS | 142.9 ms |
-| 32 | `TestRESTServer.test_explanation` | `GET /lip/v1/explanations/{id}` 返回决策轨迹 | PASS | 8.9 ms |
-| 33 | `TestMCPServer.test_tool_names` | 5 个 MCP 工具以点号名注册（`lip.discover` 等，规范 §6） | PASS | 0.5 ms |
-| 34 | `TestMCPServer.test_discover` | `lip.discover` 返回设备语义能力 | PASS | 0.9 ms |
-| 35 | `TestMCPServer.test_apply_and_explain` | `lip.apply_intent` → `lip.explain` 完整链路 | PASS | 786.2 ms |
+| 57 | `TestRESTServer.test_health` | `GET /health` 返回 ok | PASS | 3.5 ms |
+| 58 | `TestRESTServer.test_list_capabilities` | `GET /lip/v1/capabilities` 返回设备列表 | PASS | 3.0 ms |
+| 59 | `TestRESTServer.test_apply_intent` | `POST /lip/v1/intents` 执行意图返回 applied | PASS | 142.9 ms |
+| 60 | `TestRESTServer.test_explanation` | `GET /lip/v1/explanations/{id}` 返回决策轨迹 | PASS | 8.9 ms |
+| 61 | `TestMCPServer.test_tool_names` | 5 个 MCP 工具以点号名注册（`lip.discover` 等，规范 §6） | PASS | 0.5 ms |
+| 62 | `TestMCPServer.test_discover` | `lip.discover` 返回设备语义能力 | PASS | 0.9 ms |
+| 63 | `TestMCPServer.test_apply_and_explain` | `lip.apply_intent` → `lip.explain` 完整链路 | PASS | 786.2 ms |
 
 ### 3.3 自然语言 Demo（9 个，`examples/nl-demo/tests/test_demo.py`）
 
@@ -114,15 +150,15 @@
 
 | # | 用例 | 验证点 | 结果 | 耗时 |
 |---:|---|---|:---:|---:|
-| 36 | `TestParser.test_room_and_mood` | 「会议室 + 专注」解析为 room/atmosphere/focus | PASS | 0.0 ms |
-| 37 | `TestParser.test_illuminance_with_lux` | 「500 勒克斯」解析为 illuminance + target_lx | PASS | 0.1 ms |
-| 38 | `TestParser.test_energy` | 「省电」解析为 energy + 房间 | PASS | 0.0 ms |
-| 39 | `TestParser.test_safety_tier` | 「紧急疏散」解析为 tier 0 / system | PASS | 0.0 ms |
-| 40 | `TestParser.test_release` | 「关闭所有灯」解析为 release + building 作用域 | PASS | 0.0 ms |
-| 41 | `TestEndToEnd.test_nl_to_applied_plan` | 自然语言 → 成功执行到会议室设备 | PASS | 39.1 ms |
-| 42 | `TestEndToEnd.test_capability_first` | 能力先于控制：白板区仅接收其声明支持的意图 | PASS | 40.4 ms |
-| 43 | `TestEndToEnd.test_full_building_release` | 全楼 release 覆盖全部 6 台设备 | PASS | 39.3 ms |
-| 44 | `TestEndToEnd.test_decision_trace` | 端到端执行产生可解释决策轨迹 | PASS | 40.5 ms |
+| 64 | `TestParser.test_room_and_mood` | 「会议室 + 专注」解析为 room/atmosphere/focus | PASS | 0.0 ms |
+| 65 | `TestParser.test_illuminance_with_lux` | 「500 勒克斯」解析为 illuminance + target_lx | PASS | 0.1 ms |
+| 66 | `TestParser.test_energy` | 「省电」解析为 energy + 房间 | PASS | 0.0 ms |
+| 67 | `TestParser.test_safety_tier` | 「紧急疏散」解析为 tier 0 / system | PASS | 0.0 ms |
+| 68 | `TestParser.test_release` | 「关闭所有灯」解析为 release + building 作用域 | PASS | 0.0 ms |
+| 69 | `TestEndToEnd.test_nl_to_applied_plan` | 自然语言 → 成功执行到会议室设备 | PASS | 39.1 ms |
+| 70 | `TestEndToEnd.test_capability_first` | 能力先于控制：白板区仅接收其声明支持的意图 | PASS | 40.4 ms |
+| 71 | `TestEndToEnd.test_full_building_release` | 全楼 release 覆盖全部 6 台设备 | PASS | 39.3 ms |
+| 72 | `TestEndToEnd.test_decision_trace` | 端到端执行产生可解释决策轨迹 | PASS | 40.5 ms |
 
 ---
 
@@ -130,20 +166,22 @@
 
 | 规范条款 | 关键规则 | 覆盖用例 |
 |---|---|---|
-| §2 设计原则 | 能力先于控制 | 4、42 |
-| §2 设计原则 | 安全即协议（硬约束） | 8 |
+| §2 设计原则 | 能力先于控制 | 4、70 |
+| §2 设计原则 | 安全即协议（硬约束） | 8、53 |
 | §4 能力层 | Schema 与语义校验 | 1、4 |
-| §5 意图层 | 意图类型校验 | 3、37 |
+| §5 意图层 | 意图类型校验 | 3、64 |
 | §5 冲突消解 | 时间窗 / TTL 生效 | 12 |
 | §5 冲突消解 | 同层排序（新者胜） | 7 |
-| §6 REST | 6 个端点 | 29–32 |
-| §6 MCP | 5 个工具点号命名与调用 | 33–35 |
+| §6 REST | 6 个端点 | 57–60 |
+| §6 MCP | 5 个工具点号命名与调用 | 61–63 |
 | §7 适配器 | DALI/Matter/DMX 命令映射与 Transport | 15–28 |
 | §9.1 语义词表 | 核心词表 + vendor 扩展 | 4 |
-| §9.2 优先级 | 分层模型，安全不可覆盖 | 5、6、39 |
-| §9.3 TTL | 过期拒绝 / release 回落 | 10、11、43 |
+| §9.2 优先级 | 分层模型，安全不可覆盖 | 5、6、54、67 |
+| §9.3 TTL | 过期拒绝 / release 回落 | 10、11、68 |
 | §9.4 多租户 | 作用域越界拒绝 | 13、14 |
-| 可解释性 | 决策轨迹 | 9、32、35、44 |
+| §9.6 光生物安全 | IEC 62471 分级、虚标检测、意图侧风险组上限 | 29–33、40–41、46–47、52 |
+| §9.6 频闪 | IEEE 1789 / PstLM / SVM、fail-closed | 34–39、42–45、48–51、55 |
+| 可解释性 | 决策轨迹（含合规判定轨迹） | 9、60、63、56、72 |
 
 ---
 
@@ -153,7 +191,7 @@
 # 安装核心依赖
 pip install jsonschema fastapi uvicorn mcp
 
-# 运行全部 44 个测试
+# 运行全部 72 个测试
 python -m unittest discover -s sdk/python/tests -v
 python -m unittest discover -s server/tests -v
 python -m unittest discover -s examples/nl-demo/tests -v
@@ -163,10 +201,10 @@ python -m unittest discover -s examples/nl-demo/tests -v
 
 ## 6. 结论与已知限制
 
-**结论**：v0.1 的语义层协议参考实现质量稳定。44 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射与自然语言端到端链路，全部通过，无失败、无错误、无跳过。
+**结论**：v0.1 的语义层协议参考实现质量稳定。72 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射与自然语言端到端链路，全部通过，无失败、无错误、无跳过。
 
 **已知限制 / 未覆盖**：
-- 硬约束的**光生物安全 / 频闪**仅做参数记录与范围钳制，尚未做自动化合规判定（规划于 v0.3）。
+- **合规判定基于设备上传的测量数据**（`constraints.photometry`），非实时采集；没有测量的设备无法自证合规（fail-closed）。真实光学测量与遥测回流闭环规划于 v0.3。
 - 适配器为**骨架**：命令映射与帧结构已实现并测试，但真实硬件帧传输由注入的 `Transport` 负责；尚未接入真实 DALI 网关 / Matter 控制器 / DMX 发射器。
 - LLM 解析器需外部 API Key，测试中未覆盖在线调用路径（默认回退到规则解析器）。
 - 并发意图提交、持久化与多进程状态同步未纳入本轮测试。

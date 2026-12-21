@@ -46,9 +46,25 @@
       "properties": {
         "energy_budget_w": { "type": "number", "minimum": 0 },
         "window": { "type": "string", "description": "Active time window, e.g. 09:00-12:00" },
-        "respect_circadian": { "type": "boolean" }
+        "respect_circadian": { "type": "boolean" },
+        "max_risk_group": {
+          "enum": ["RG0", "RG1", "RG2", "RG3"],
+          "description": "Require target device risk group <= this value (IEC 62471, see 9.6)"
+        },
+        "max_pst_lm": {
+          "type": "number", "minimum": 0,
+          "description": "Require target device PstLM <= this value (IEC TR 61547-1)"
+        },
+        "max_svm": {
+          "type": "number", "minimum": 0,
+          "description": "Require target device SVM <= this value (IEC TR 61547-2)"
+        },
+        "require_low_flicker_risk": {
+          "type": "boolean",
+          "description": "Require target device to pass the IEEE 1789 low-risk curve"
+        }
       },
-      "description": "Safety constraints live in capability.schema.json, not here"
+      "description": "Photobiological limits live in capability.schema.json; intent-side compliance requirements are declared here (see 9.6)"
     },
     "ttl_seconds": {
       "type": "integer",
