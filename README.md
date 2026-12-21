@@ -53,6 +53,7 @@ schema/v0.1/       JSON Schema definitions (capability, intent)
 examples/          Example capability & intent documents
 examples/nl-demo/  Natural-language end-to-end demo (web UI)
 examples/compliance-demo/  Photobiological / flicker compliance visual comparison (web UI)
+examples/rs485-dali-gateway/  Vendor example: RS485 DALI gateway Transport adaptation
 sdk/python/lip/    Python reference SDK (engine, validator, adapters)
 server/rest/       FastAPI REST reference service
 server/mcp/        MCP server (AI-agent native tools)
@@ -65,7 +66,7 @@ adapters/          Protocol adapters + gateway transports (serial/UDP/HTTP) + do
 # 1. Install the only core dependency
 pip install jsonschema
 
-# 2. Run the SDK tests (56 tests)
+# 2. Run the SDK tests (75 tests)
 python -m unittest discover -s sdk/python/tests -v
 
 # 3. Start the REST service
@@ -90,11 +91,15 @@ from lip import LIPEngine
 engine = LIPEngine()
 engine.use_router({"dali-2": {"kind": "serial", "port": "COM3"}})
 
-# Run all tests (102 total)
+# 8. Vendor-specific RS485 DALI gateway adaptation example (offline)
+python examples/rs485-dali-gateway/demo.py
+
+# Run all tests (123 total)
 python -m unittest discover -s sdk/python/tests
 python -m unittest discover -s server/tests
 python -m unittest discover -s examples/nl-demo/tests
 python -m unittest discover -s examples/compliance-demo/tests
+python -m unittest discover -s examples/rs485-dali-gateway/tests
 
 # Browse the core design
 cat docs/lip-v0.1-core-design.md
@@ -117,9 +122,9 @@ server, natural-language demo, real-protocol adapter skeletons (DALI/D4i,
 Matter, DMX/sACN), concrete gateway `Transport` implementations (serial/UDP/
 vendor HTTP), automated photobiological/flicker compliance checks
 (IEC 62471, IEEE 1789, IEC TR 61547) and a visual compliance comparison page
-are implemented and tested (102 tests passing).
-Gateway binding is config-driven; vendor-specific payload schemas remain a
-gateway concern.
+are implemented and tested (123 tests passing).
+Gateway binding is config-driven; a complete vendor-specific RS485 DALI
+adaptation example is included under `examples/rs485-dali-gateway/`.
 See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
 
 Contributions and discussion are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

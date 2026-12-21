@@ -122,6 +122,14 @@ temperature is converted to mireds (1,000,000/K). All mappings live in
 python -m unittest discover -s sdk/python/tests -v   # 75 SDK tests incl. 33 adapter/gateway tests
 ```
 
+## Complete vendor example
+
+[`examples/rs485-dali-gateway/`](../examples/rs485-dali-gateway/) is a full
+vendor-side adaptation: a custom `Transport` for an RS485-to-DALI gateway with
+byte stuffing, sequence numbers, checksum, ACK/NAK retries and all DALI
+sub-frames (DAPC + DT8). It includes an offline fake gateway, a CLI demo and
+21 tests. Start there when integrating a real gateway.
+
 ## What is intentionally out of scope
 
 - DALI commissioning / addressing, Matter commissioning / fabric join, sACN
