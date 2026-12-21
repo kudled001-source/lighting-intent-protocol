@@ -48,27 +48,55 @@ to their parameters through adapters.
 ## Repository layout
 
 ```
-docs/        Specification and design documents
-schema/      JSON Schema definitions (versioned)
-examples/    Example capability & intent documents
-sdk/         Reference SDKs (planned)
-adapters/    Protocol adapters (planned)
+docs/              Specification and design documents
+schema/v0.1/       JSON Schema definitions (capability, intent)
+examples/          Example capability & intent documents
+sdk/python/lip/    Python reference SDK (engine, validator, adapters)
+server/rest/       FastAPI REST reference service
+server/mcp/        MCP server (AI-agent native tools)
+adapters/          Protocol adapters (planned: Matter / DALI / DMX)
 ```
 
 ## Quick start
 
 ```bash
-# Validate an intent document against the v0.1 schema
-python -m jsonschema --instance examples/intent-focus.json schema/v0.1/intent.schema.json
+# 1. Install the only core dependency
+pip install jsonschema
+
+# 2. Run the SDK tests (14 tests)
+python -m unittest discover -s sdk/python/tests -v
+
+# 3. Start the REST service
+pip install -r server/rest/requirements.txt
+python server/rest/app.py
+#   curl http://localhost:8000/lip/v1/capabilities
+#   curl -X POST http://localhost:8000/lip/v1/intents \
+#        -H 'content-type: application/json' -d @examples/intent-focus.json
+
+# 4. Run the MCP server (stdio, for an AI agent client)
+pip install -r server/mcp/requirements.txt
+python server/mcp/server.py
 
 # Browse the core design
 cat docs/lip-v0.1-core-design.md
 ```
 
+## MCP tools (AI-agent native)
+
+| Tool | Purpose |
+|---|---|
+| `lip.discover` | List available devices and semantic capabilities |
+| `lip.describe_capability` | Full capability description incl. safety constraints |
+| `lip.apply_intent` | Submit an intent; return plan + explanation |
+| `lip.explain` | Explain a decision (candidates, tiers, winner) |
+| `lip.release` | Release an intent and fall back to higher policy |
+
 ## Status
 
-**v0.1 — Draft.** Core design is defined; reference implementation is in progress.
-See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
+**v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service and MCP
+server are implemented and tested (21 tests passing). End-to-end natural-language
+demo and real protocol adapters are next. See [ROADMAP.md](ROADMAP.md) and the
+[specification](docs/lip-v0.1-core-design.md).
 
 Contributions and discussion are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
