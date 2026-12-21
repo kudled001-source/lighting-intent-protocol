@@ -83,9 +83,10 @@ LIP 不是又一套传输协议，而是**架在现有协议之上的语义层**
 {
   "lip": "1.0",
   "id": "urn:lip:h1:3f:open-office:north:lum-001",
+  "tenant": "acme-hq",
   "type": "luminaire",
   "location": { "building": "H1", "floor": 3, "room": "open-office", "zone": "north-window" },
-  "semantics": ["task", "ambient"],
+  "semantics": ["task", "ambient", "vendor:acme:retail-highlight"],
   "capabilities": [
     {
       "intent": "illuminance",
