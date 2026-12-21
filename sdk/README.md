@@ -58,10 +58,26 @@ print(engine.explain("int-001"))
 
 `lip.adapters.SimulatedAdapter` is the default — it maps intents to plausible
 parameters, clamps to declared ranges and keeps in-memory device state.
-Implement `lip.adapters.Adapter` to bridge a real protocol (DALI/Matter/DMX).
+
+Real protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) generate actual
+wire commands behind a `Transport`. Enable per-device routing with:
+
+```python
+from lip import LIPEngine
+from lip.adapters import DALIAdapter, CallbackTransport
+
+engine = LIPEngine()
+router = engine.use_router()  # dispatch by bridge.protocol
+router.registry.register(
+    "dali-2", DALIAdapter(transport=CallbackTransport(my_gateway_send))
+)
+```
+
+See `adapters/README.md` for the full architecture, command mappings and how to
+inject a Transport bound to real hardware.
 
 ## Tests
 
 ```bash
-python -m unittest discover -s sdk/python/tests -v
+python -m unittest discover -s sdk/python/tests -v   # 28 tests
 ```

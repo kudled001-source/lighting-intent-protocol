@@ -55,7 +55,7 @@ examples/nl-demo/  Natural-language end-to-end demo (web UI)
 sdk/python/lip/    Python reference SDK (engine, validator, adapters)
 server/rest/       FastAPI REST reference service
 server/mcp/        MCP server (AI-agent native tools)
-adapters/          Protocol adapters (planned: Matter / DALI / DMX)
+adapters/          Protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) + docs
 ```
 
 ## Quick start
@@ -81,7 +81,7 @@ python server/mcp/server.py
 # 5. Natural-language end-to-end demo (web UI)
 python examples/nl-demo/app.py     # open http://localhost:8012
 
-# Run all tests (30 total)
+# Run all tests (44 total)
 python -m unittest discover -s sdk/python/tests
 python -m unittest discover -s server/tests
 python -m unittest discover -s examples/nl-demo/tests
@@ -103,8 +103,9 @@ cat docs/lip-v0.1-core-design.md
 ## Status
 
 **v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service, MCP
-server and a natural-language end-to-end demo are implemented and tested
-(30 tests passing). Real protocol adapters (DALI/D4i, Matter, DMX) are next.
+server, natural-language demo and real-protocol adapter skeletons (DALI/D4i,
+Matter, DMX/sACN) are implemented and tested (44 tests passing). Hardware
+integration via `Transport`; actual frame transmission is left to gateways.
 See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
 
 Contributions and discussion are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

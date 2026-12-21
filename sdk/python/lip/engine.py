@@ -31,6 +31,19 @@ class LIPEngine:
         self._intents: dict[str, Intent] = {}
         self._explanations: dict[str, dict[str, Any]] = {}
 
+    def use_router(self, registry: Any | None = None) -> Any:
+        """Switch to protocol routing so each device uses its own adapter.
+
+        Returns the AdapterRouter (and registry) so callers can inject real
+        Transports per protocol. Backwards compatible: default engine still
+        uses a single SimulatedAdapter unless this is called.
+        """
+        from .adapters.registry import AdapterRegistry, AdapterRouter
+
+        reg = registry or AdapterRegistry()
+        self.adapter = AdapterRouter(reg)
+        return self.adapter
+
     # ------------------------------------------------------------------ registry
     def register_capability(self, doc: dict[str, Any]) -> Capability:
         self.validator.validate_capability(doc)

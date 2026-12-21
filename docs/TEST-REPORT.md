@@ -12,22 +12,22 @@
 
 | 指标 | 结果 |
 |---|---|
-| 测试用例总数 | **30** |
-| 通过 | **30** |
+| 测试用例总数 | **44** |
+| 通过 | **44** |
 | 失败 | 0 |
 | 错误 | 0 |
 | 跳过 | 0 |
 | 通过率 | **100%** |
-| 总执行耗时 | ≈ 1.36 s（三套件独立运行合计） |
+| 总执行耗时 | ≈ 2.1 s（三套件独立运行合计） |
 
-三个测试套件全部通过，覆盖 LIP 协议核心引擎、REST 服务、MCP Server 以及自然语言端到端 Demo。
+四个测试分组全部通过，覆盖 LIP 协议核心引擎、硬件适配器骨架、REST 服务、MCP Server 以及自然语言端到端 Demo。
 
 | 测试套件 | 路径 | 用例数 | 通过 | 耗时 |
 |---|---|---:|---:|---:|
-| SDK 核心库 | `sdk/python/tests` | 14 | 14 | ≈ 255 ms |
-| REST / MCP 服务 | `server/tests` | 7 | 7 | ≈ 946 ms |
-| 自然语言 Demo | `examples/nl-demo/tests` | 9 | 9 | ≈ 160 ms |
-| **合计** | | **30** | **30** | **≈ 1.36 s** |
+| SDK 核心库（含适配器） | `sdk/python/tests` | 28 | 28 | ≈ 506 ms |
+| REST / MCP 服务 | `server/tests` | 7 | 7 | ≈ 1.15 s |
+| 自然语言 Demo | `examples/nl-demo/tests` | 9 | 9 | ≈ 500 ms |
+| **合计** | | **44** | **44** | **≈ 2.1 s** |
 
 > 说明：各套件首个用例耗时偏高（SDK 首个 ≈115 ms、REST/MCP 首个 ≈786 ms）为模块冷启动开销（jsonschema / FastAPI TestClient 首次初始化），非用例本身逻辑耗时。
 
@@ -73,19 +73,40 @@
 | 13 | `TestTenantScope.test_cross_tenant_target_rejected` | 跨租户目标直接拒绝（规范 §9.4） | PASS | 10.3 ms |
 | 14 | `TestTenantScope.test_wrong_zone_target_rejected` | 区域不匹配的目标被拒绝 | PASS | 10.1 ms |
 
+### 3.1b 真实硬件适配器骨架（14 个，`sdk/python/tests/test_adapters.py`）
+
+验证 DALI/D4i、Matter、DMX 命令映射、地址解析、Transport 注入与协议路由。
+
+| # | 用例 | 验证点 | 结果 |
+|---:|---|---|:---:|
+| 15 | `TestDALIAdapter.test_address_parse` | DALI 短地址解析（`A:12` / `7`） | PASS |
+| 16 | `TestDALIAdapter.test_map_produces_dali_commands` | 生成 DAPC + DT8 Tc 命令 | PASS |
+| 17 | `TestDALIAdapter.test_dali_level_within_range` | DALI 亮度值在 1..254 内 | PASS |
+| 18 | `TestDALIAdapter.test_mired_conversion` | 色温转 mired（4000K → 250） | PASS |
+| 19 | `TestDALIAdapter.test_apply_uses_transport` | DALI 命令经 Transport 下发/记录 | PASS |
+| 20 | `TestMatterAdapter.test_map_produces_cluster_commands` | 生成 LevelControl + ColorControl 集群命令 | PASS |
+| 21 | `TestMatterAdapter.test_endpoint_parse` | Matter 节点/端点解析 | PASS |
+| 22 | `TestMatterAdapter.test_callback_transport_receives_command` | CallbackTransport 收到命令 | PASS |
+| 23 | `TestDMXAdapter.test_channel_parse` | DMX universe/channel 解析 | PASS |
+| 24 | `TestDMXAdapter.test_map_produces_dmx_frame` | 生成 DMX 通道帧（值 0..255） | PASS |
+| 25 | `TestRegistryAndRouter.test_registry_default_protocols` | 注册表默认含 4 种协议 | PASS |
+| 26 | `TestRegistryAndRouter.test_router_selects_by_protocol` | 路由器按协议分发到不同适配器 | PASS |
+| 27 | `TestRegistryAndRouter.test_unknown_protocol_falls_back` | 未知协议回退到模拟适配器 | PASS |
+| 28 | `TestRegistryAndRouter.test_release_works` | release 生成 RECALL_MAX_LEVEL | PASS |
+
 ### 3.2 REST / MCP 服务（7 个，`server/tests/test_servers.py`）
 
 验证参考服务的真实 HTTP 端点与 MCP 工具注册、调用链路。
 
 | # | 用例 | 验证点 | 结果 | 耗时 |
 |---:|---|---|:---:|---:|
-| 15 | `TestRESTServer.test_health` | `GET /health` 返回 ok | PASS | 3.5 ms |
-| 16 | `TestRESTServer.test_list_capabilities` | `GET /lip/v1/capabilities` 返回设备列表 | PASS | 3.0 ms |
-| 17 | `TestRESTServer.test_apply_intent` | `POST /lip/v1/intents` 执行意图返回 applied | PASS | 142.9 ms |
-| 18 | `TestRESTServer.test_explanation` | `GET /lip/v1/explanations/{id}` 返回决策轨迹 | PASS | 8.9 ms |
-| 19 | `TestMCPServer.test_tool_names` | 5 个 MCP 工具以点号名注册（`lip.discover` 等，规范 §6） | PASS | 0.5 ms |
-| 20 | `TestMCPServer.test_discover` | `lip.discover` 返回设备语义能力 | PASS | 0.9 ms |
-| 21 | `TestMCPServer.test_apply_and_explain` | `lip.apply_intent` → `lip.explain` 完整链路 | PASS | 786.2 ms |
+| 29 | `TestRESTServer.test_health` | `GET /health` 返回 ok | PASS | 3.5 ms |
+| 30 | `TestRESTServer.test_list_capabilities` | `GET /lip/v1/capabilities` 返回设备列表 | PASS | 3.0 ms |
+| 31 | `TestRESTServer.test_apply_intent` | `POST /lip/v1/intents` 执行意图返回 applied | PASS | 142.9 ms |
+| 32 | `TestRESTServer.test_explanation` | `GET /lip/v1/explanations/{id}` 返回决策轨迹 | PASS | 8.9 ms |
+| 33 | `TestMCPServer.test_tool_names` | 5 个 MCP 工具以点号名注册（`lip.discover` 等，规范 §6） | PASS | 0.5 ms |
+| 34 | `TestMCPServer.test_discover` | `lip.discover` 返回设备语义能力 | PASS | 0.9 ms |
+| 35 | `TestMCPServer.test_apply_and_explain` | `lip.apply_intent` → `lip.explain` 完整链路 | PASS | 786.2 ms |
 
 ### 3.3 自然语言 Demo（9 个，`examples/nl-demo/tests/test_demo.py`）
 
@@ -93,15 +114,15 @@
 
 | # | 用例 | 验证点 | 结果 | 耗时 |
 |---:|---|---|:---:|---:|
-| 22 | `TestParser.test_room_and_mood` | 「会议室 + 专注」解析为 room/atmosphere/focus | PASS | 0.0 ms |
-| 23 | `TestParser.test_illuminance_with_lux` | 「500 勒克斯」解析为 illuminance + target_lx | PASS | 0.1 ms |
-| 24 | `TestParser.test_energy` | 「省电」解析为 energy + 房间 | PASS | 0.0 ms |
-| 25 | `TestParser.test_safety_tier` | 「紧急疏散」解析为 tier 0 / system | PASS | 0.0 ms |
-| 26 | `TestParser.test_release` | 「关闭所有灯」解析为 release + building 作用域 | PASS | 0.0 ms |
-| 27 | `TestEndToEnd.test_nl_to_applied_plan` | 自然语言 → 成功执行到会议室设备 | PASS | 39.1 ms |
-| 28 | `TestEndToEnd.test_capability_first` | 能力先于控制：白板区仅接收其声明支持的意图 | PASS | 40.4 ms |
-| 29 | `TestEndToEnd.test_full_building_release` | 全楼 release 覆盖全部 6 台设备 | PASS | 39.3 ms |
-| 30 | `TestEndToEnd.test_decision_trace` | 端到端执行产生可解释决策轨迹 | PASS | 40.5 ms |
+| 36 | `TestParser.test_room_and_mood` | 「会议室 + 专注」解析为 room/atmosphere/focus | PASS | 0.0 ms |
+| 37 | `TestParser.test_illuminance_with_lux` | 「500 勒克斯」解析为 illuminance + target_lx | PASS | 0.1 ms |
+| 38 | `TestParser.test_energy` | 「省电」解析为 energy + 房间 | PASS | 0.0 ms |
+| 39 | `TestParser.test_safety_tier` | 「紧急疏散」解析为 tier 0 / system | PASS | 0.0 ms |
+| 40 | `TestParser.test_release` | 「关闭所有灯」解析为 release + building 作用域 | PASS | 0.0 ms |
+| 41 | `TestEndToEnd.test_nl_to_applied_plan` | 自然语言 → 成功执行到会议室设备 | PASS | 39.1 ms |
+| 42 | `TestEndToEnd.test_capability_first` | 能力先于控制：白板区仅接收其声明支持的意图 | PASS | 40.4 ms |
+| 43 | `TestEndToEnd.test_full_building_release` | 全楼 release 覆盖全部 6 台设备 | PASS | 39.3 ms |
+| 44 | `TestEndToEnd.test_decision_trace` | 端到端执行产生可解释决策轨迹 | PASS | 40.5 ms |
 
 ---
 
@@ -109,19 +130,20 @@
 
 | 规范条款 | 关键规则 | 覆盖用例 |
 |---|---|---|
-| §2 设计原则 | 能力先于控制 | 4、28 |
+| §2 设计原则 | 能力先于控制 | 4、42 |
 | §2 设计原则 | 安全即协议（硬约束） | 8 |
 | §4 能力层 | Schema 与语义校验 | 1、4 |
-| §5 意图层 | 意图类型校验 | 3、23 |
+| §5 意图层 | 意图类型校验 | 3、37 |
 | §5 冲突消解 | 时间窗 / TTL 生效 | 12 |
 | §5 冲突消解 | 同层排序（新者胜） | 7 |
-| §6 REST | 6 个端点 | 15–18 |
-| §6 MCP | 5 个工具点号命名与调用 | 19–21 |
+| §6 REST | 6 个端点 | 29–32 |
+| §6 MCP | 5 个工具点号命名与调用 | 33–35 |
+| §7 适配器 | DALI/Matter/DMX 命令映射与 Transport | 15–28 |
 | §9.1 语义词表 | 核心词表 + vendor 扩展 | 4 |
-| §9.2 优先级 | 分层模型，安全不可覆盖 | 5、6、25 |
-| §9.3 TTL | 过期拒绝 / release 回落 | 10、11、29 |
+| §9.2 优先级 | 分层模型，安全不可覆盖 | 5、6、39 |
+| §9.3 TTL | 过期拒绝 / release 回落 | 10、11、43 |
 | §9.4 多租户 | 作用域越界拒绝 | 13、14 |
-| 可解释性 | 决策轨迹 | 9、18、21、30 |
+| 可解释性 | 决策轨迹 | 9、32、35、44 |
 
 ---
 
@@ -131,7 +153,7 @@
 # 安装核心依赖
 pip install jsonschema fastapi uvicorn mcp
 
-# 运行全部 30 个测试
+# 运行全部 44 个测试
 python -m unittest discover -s sdk/python/tests -v
 python -m unittest discover -s server/tests -v
 python -m unittest discover -s examples/nl-demo/tests -v
@@ -141,11 +163,11 @@ python -m unittest discover -s examples/nl-demo/tests -v
 
 ## 6. 结论与已知限制
 
-**结论**：v0.1 的语义层协议参考实现质量稳定。30 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、可解释性、REST/MCP 接口与自然语言端到端链路，全部通过，无失败、无错误、无跳过。
+**结论**：v0.1 的语义层协议参考实现质量稳定。44 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射与自然语言端到端链路，全部通过，无失败、无错误、无跳过。
 
 **已知限制 / 未覆盖**：
 - 硬约束的**光生物安全 / 频闪**仅做参数记录与范围钳制，尚未做自动化合规判定（规划于 v0.3）。
-- 当前使用模拟适配器，未接入真实 DALI/D4i、Matter、DMX 硬件。
+- 适配器为**骨架**：命令映射与帧结构已实现并测试，但真实硬件帧传输由注入的 `Transport` 负责；尚未接入真实 DALI 网关 / Matter 控制器 / DMX 发射器。
 - LLM 解析器需外部 API Key，测试中未覆盖在线调用路径（默认回退到规则解析器）。
 - 并发意图提交、持久化与多进程状态同步未纳入本轮测试。
 

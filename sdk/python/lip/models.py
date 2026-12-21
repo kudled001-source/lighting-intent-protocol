@@ -176,6 +176,31 @@ class Intent:
 
 
 @dataclass
+class DeviceCommand:
+    """A protocol-specific command produced by a real hardware adapter.
+
+    `raw` is the wire-level representation (DALI frame bytes, Matter cluster
+    command, DMX channel values, ...). It is kept structured so it can be
+    logged, validated and handed to a Transport without a hardware dependency.
+    """
+
+    protocol: str
+    address: str
+    opcode: str
+    params: dict[str, Any] = field(default_factory=dict)
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "protocol": self.protocol,
+            "address": self.address,
+            "opcode": self.opcode,
+            "params": self.params,
+            "raw": self.raw,
+        }
+
+
+@dataclass
 class Action:
     """A concrete device-level command produced by an adapter."""
 
@@ -183,14 +208,18 @@ class Action:
     intent: str
     params: dict[str, Any]
     bridge: dict[str, Any] = field(default_factory=dict)
+    command: DeviceCommand | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out = {
             "device_id": self.device_id,
             "intent": self.intent,
             "params": self.params,
             "bridge": self.bridge,
         }
+        if self.command is not None:
+            out["command"] = self.command.to_dict()
+        return out
 
 
 @dataclass

@@ -8,10 +8,12 @@
 - [x] Simulated adapter (intent → parameters, constraint clamping)
 - [x] REST reference implementation (FastAPI, 6 endpoints)
 - [x] MCP server reference implementation (5 tools, v1/v2 compatible)
-- [x] Test suite (30 tests: 14 SDK + 7 REST/MCP e2e + 9 NL demo)
+- [x] Test suite (44 tests: 28 SDK incl. 14 adapter + 7 REST/MCP e2e + 9 NL demo)
 - [x] Schema validation CI (already configured)
 - [x] End-to-end demo: natural language → LIP → simulated luminaires (web UI)
-- [ ] Real protocol adapters (DALI/D4i, Matter, DMX/sACN)
+- [x] Real protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) + Transport abstraction
+- [ ] Hardware integration: real gateways implementing Transport (serial/UDP/vendor SDK)
+- [ ] Photobiological / flicker automated compliance checks (v0.3)
 
 ## v0.2 — Context layer
 - Standardized context semantics: presence, space, environment, energy, wellbeing

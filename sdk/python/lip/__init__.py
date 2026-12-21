@@ -5,7 +5,7 @@ capability documents, intent documents, deterministic conflict resolution,
 TTL / scope enforcement and a pluggable adapter interface.
 """
 
-from .models import Capability, Intent, ExecutionPlan, Action
+from .models import Capability, Intent, ExecutionPlan, Action, DeviceCommand
 from .engine import LIPEngine
 from .errors import LIPError, ValidationError, ScopeError, ConstraintError, ConflictError
 
@@ -15,6 +15,7 @@ __all__ = [
     "Intent",
     "ExecutionPlan",
     "Action",
+    "DeviceCommand",
     "LIPEngine",
     "LIPError",
     "ValidationError",
