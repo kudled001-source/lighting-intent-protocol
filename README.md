@@ -51,6 +51,7 @@ to their parameters through adapters.
 docs/              Specification and design documents
 schema/v0.1/       JSON Schema definitions (capability, intent)
 examples/          Example capability & intent documents
+examples/nl-demo/  Natural-language end-to-end demo (web UI)
 sdk/python/lip/    Python reference SDK (engine, validator, adapters)
 server/rest/       FastAPI REST reference service
 server/mcp/        MCP server (AI-agent native tools)
@@ -77,6 +78,14 @@ python server/rest/app.py
 pip install -r server/mcp/requirements.txt
 python server/mcp/server.py
 
+# 5. Natural-language end-to-end demo (web UI)
+python examples/nl-demo/app.py     # open http://localhost:8012
+
+# Run all tests (30 total)
+python -m unittest discover -s sdk/python/tests
+python -m unittest discover -s server/tests
+python -m unittest discover -s examples/nl-demo/tests
+
 # Browse the core design
 cat docs/lip-v0.1-core-design.md
 ```
@@ -93,10 +102,10 @@ cat docs/lip-v0.1-core-design.md
 
 ## Status
 
-**v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service and MCP
-server are implemented and tested (21 tests passing). End-to-end natural-language
-demo and real protocol adapters are next. See [ROADMAP.md](ROADMAP.md) and the
-[specification](docs/lip-v0.1-core-design.md).
+**v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service, MCP
+server and a natural-language end-to-end demo are implemented and tested
+(30 tests passing). Real protocol adapters (DALI/D4i, Matter, DMX) are next.
+See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
 
 Contributions and discussion are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 

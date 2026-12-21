@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIP · 自然语言照明控制 Demo</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1a2233; --muted:#6b7688;
+    --line:#e3e8ef; --accent:#2f6df6; --accent-soft:#eaf1ff;
+    --ok:#1a9c6b; --warn:#d98324; --bad:#d64545;
+    --shadow:0 2px 12px rgba(30,50,90,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.55}
+  header{background:linear-gradient(120deg,#1e2a44,#2f6df6);color:#fff;padding:22px 32px}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.85;font-size:13px}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+    padding:2px 10px;border-radius:20px;font-size:11px;margin-left:10px;vertical-align:middle}
+  .wrap{max-width:1280px;margin:22px auto;padding:0 24px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .card h2{font-size:14px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pad{padding:16px 18px}
+  textarea{width:100%;height:84px;border:1px solid var(--line);border-radius:10px;padding:12px;
+    font-size:14px;resize:vertical;font-family:inherit;outline:none}
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .row{display:flex;gap:8px;margin-top:10px;align-items:center}
+  button{cursor:pointer;border:none;border-radius:9px;font-size:13px;font-family:inherit;padding:9px 16px}
+  .primary{background:var(--accent);color:#fff;flex:1;font-weight:600}
+  .primary:disabled{opacity:.6;cursor:wait}
+  .ghost{background:#eef2f8;color:var(--ink)}
+  select{border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:13px;background:#fff}
+  .examples{margin-top:16px}
+  .examples .label{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .chip{display:block;width:100%;text-align:left;background:#f8fafd;border:1px solid var(--line);
+    border-radius:9px;padding:9px 12px;margin-bottom:7px;font-size:13px;color:var(--ink)}
+  .chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .flow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .flow b{color:var(--accent);font-weight:600}
+  .flow span.arw{color:#b8c2d0}
+
+  .status{padding:12px 18px;border-radius:10px;margin-bottom:16px;font-size:13px;display:none}
+  .status.applied{display:block;background:#e8f7f0;color:var(--ok);border:1px solid #bfe8d6}
+  .status.conflict{display:block;background:#fff4e6;color:var(--warn);border:1px solid #f4d9b0}
+  .status.rejected,.status.expired{display:block;background:#fdecec;color:var(--bad);border:1px solid #f4c7c7}
+
+  .rooms{display:flex;flex-direction:column;gap:14px}
+  .room-title{font-size:12px;color:var(--muted);margin:2px 0 8px;font-weight:600}
+  .devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .dev{border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;overflow:hidden;
+    background:#fcfdff;transition:.3s}
+  .dev.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .dev .glow{position:absolute;top:0;left:0;right:0;height:5px;background:#e3e8ef;transition:.3s}
+  .dev .name{font-weight:600;font-size:13px;margin-top:4px}
+  .dev .meta{font-size:11px;color:var(--muted);margin-top:2px}
+  .tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+  .tag{font-size:10px;background:#eef2f8;color:#57637a;padding:2px 7px;border-radius:20px}
+  .tag.on{background:var(--accent-soft);color:var(--accent)}
+  .live{margin-top:10px;font-size:11px;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
+  .live .kv{display:flex;justify-content:space-between;margin-top:3px}
+  .live .kv b{color:var(--ink);font-weight:600}
+  .lamp{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;
+    background:#e3e8ef;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+  .lamp.on{background:var(--lamp-color,#ffd66b);box-shadow:0 0 16px 3px var(--lamp-color,#ffd66b)}
+
+  .inspect{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  pre{background:#1e2a44;color:#dbe7ff;border-radius:10px;padding:14px;font-size:11.5px;
+    line-height:1.6;overflow:auto;max-height:340px;margin:0;
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+  .empty{color:var(--muted);font-size:12px;padding:8px 0}
+  .tool{font-size:11px;color:var(--accent);background:var(--accent-soft);padding:3px 8px;
+    border-radius:6px;display:inline-block;margin-bottom:8px}
+  .legend{font-size:11px;color:var(--muted);margin-top:10px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.inspect{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>LIP · 自然语言照明控制 <span class="badge">v0.1 DEMO</span></h1>
+  <p>用一句话描述你想要的灯光效果 —— 看它如何被解析为 LIP 意图、经 MCP 工具调度、安全收敛到模拟灯具。</p>
+</header>
+<div class="wrap">
+  <div class="flow" style="margin-bottom:16px">
+    <b>自然语言</b><span class="arw">→</span><b>Intent 解析</b><span class="arw">→</span>
+    <b>MCP: lip.apply_intent</b><span class="arw">→</span><b>分层冲突消解</b><span class="arw">→</span><b>模拟灯具</b>
+  </div>
+  <div class="grid">
+    <!-- LEFT -->
+    <div>
+      <div class="card">
+        <h2><span class="dot"></span>输入指令</h2>
+        <div class="pad">
+          <textarea id="inp" placeholder="例如：把会议室调成专注模式"></textarea>
+          <div class="row">
+            <select id="mode">
+              <option value="rule">规则解析（离线）</option>
+              <option value="llm">LLM 解析（需配置）</option>
+            </select>
+            <button class="primary" id="run">执行</button>
+          </div>
+          <div class="row">
+            <button class="ghost" id="reset" style="width:100%">重置场景</button>
+          </div>
+          <div class="examples">
+            <div class="label">试试这些示例：</div>
+            <div id="examples"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT -->
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h2><span class="dot"></span>执行结果</h2>
+        <div class="pad">
+          <div id="status" class="status"></div>
+          <div id="rooms" class="rooms"></div>
+          <div class="legend">灯泡光色按色温映射；带蓝色边框表示刚被本次意图命中。</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="dot"></span>解析与决策轨迹</h2>
+        <div class="pad inspect">
+          <div>
+            <div class="tool" id="toolname">lip.apply_intent</div>
+            <pre id="intent">等待输入…</pre>
+          </div>
+          <div>
+            <div class="tool" style="background:#eef2f8;color:#57637a">decision trace</div>
+            <pre id="trace">等待输入…</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXAMPLES = [
+  "把会议室调成专注模式",
+  "开放办公区北窗照度调到500勒克斯",
+  "休息区放松一点",
+  "走廊省电模式",
+  "白板区突出主体",
+  "会议室紧急疏散照明",
+  "关闭所有灯",
+];
+const $ = id => document.getElementById(id);
+
+function lampColor(cct){
+  if(!cct) return '#ffd66b';
+  if(cct <= 3000) return '#ffb35c';
+  if(cct <= 4500) return '#ffd98a';
+  if(cct <= 5500) return '#fff1c9';
+  return '#dbe9ff';
+}
+
+function renderDevices(devices, activeIds){
+  const byRoom = {};
+  devices.forEach(d => { (byRoom[d.room_label] ||= []).push(d); });
+  const host = $('rooms'); host.innerHTML = '';
+  for(const [room, devs] of Object.entries(byRoom)){
+    const sec = document.createElement('div');
+    sec.innerHTML = `<div class="room-title">${room}</div>`;
+    const grid = document.createElement('div'); grid.className = 'devices';
+    devs.forEach(d => {
+      const live = d.live || {};
+      const p = live.params || {};
+      const on = !!live.intent;
+      const cct = p.cct_k;
+      const el = document.createElement('div');
+      el.className = 'dev' + (activeIds.includes(d.id) ? ' active' : '');
+      el.innerHTML = `
+        <div class="glow" style="background:${on ? lampColor(cct) : '#e3e8ef'}"></div>
+        <div class="lamp ${on ? 'on':''}" style="--lamp-color:${lampColor(cct)}"></div>
+        <div class="name">${d.zone_label || d.zone}</div>
+        <div class="meta">${d.id.split(':').slice(-1)[0]} · 语义: ${d.semantics.join(', ')}</div>
+        <div class="tags">${d.supported_intents.map(i=>`<span class="tag ${on&&p.__intent===i?'on':''}">${i}</span>`).join('')}</div>
+        <div class="live">
+          ${on ? `
+            <div class="kv"><span>当前意图</span><b>${live.intent}</b></div>
+            ${p.target_lx!=null?`<div class="kv"><span>照度</span><b>${p.target_lx} lx</b></div>`:''}
+            ${cct!=null?`<div class="kv"><span>色温</span><b>${cct} K</b></div>`:''}
+            <div class="kv"><span>安全组</span><b>${p.risk_group||'-'}</b></div>
+          ` : `<div class="kv"><span>状态</span><b>默认 / 未激活</b></div>`}
+        </div>`;
+      grid.appendChild(el);
+    });
+    sec.appendChild(grid); host.appendChild(sec);
+  }
+}
+
+function renderStatus(plan){
+  const s = $('status'); s.className = 'status ' + plan.status;
+  const map = {applied:'✅ 已执行',conflict:'⚠️ 存在冲突（未静默覆盖）',rejected:'⛔ 已拒绝',expired:'⏰ 已过期'};
+  let txt = `${map[plan.status]||plan.status} · ${plan.reason}`;
+  if(plan.conflicts && plan.conflicts.length) txt += '<br>冲突: ' + plan.conflicts.join('；');
+  s.innerHTML = txt;
+}
+
+async function init(){
+  const r = await fetch('/api/devices'); const devs = await r.json();
+  renderDevices(devs, []);
+  EXAMPLES.forEach(ex => {
+    const b = document.createElement('button'); b.className='chip'; b.textContent = ex;
+    b.onclick = () => { $('inp').value = ex; };
+    $('examples').appendChild(b);
+  });
+}
+
+$('run').onclick = async () => {
+  const text = $('inp').value.trim(); if(!text) return;
+  const btn = $('run'); btn.disabled=true; btn.textContent='执行中…';
+  try{
+    const r = await fetch('/api/nl',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({text, mode:$('mode').value})});
+    const data = await r.json();
+    renderStatus(data.plan);
+    $('intent').textContent = JSON.stringify(data.parse, null, 2);
+    $('trace').textContent = JSON.stringify({
+      parser: data.parse.parser,
+      confidence: data.parse.confidence,
+      matched: data.parse.matched,
+      decision_trace: data.trace,
+    }, null, 2);
+    const activeIds = (data.plan.actions||[]).map(a=>a.device_id);
+    renderDevices(data.devices, activeIds);
+  }catch(e){ alert('请求失败: '+e); }
+  finally{ btn.disabled=false; btn.textContent='执行'; }
+};
+
+$('reset').onclick = async () => {
+  await fetch('/api/reset',{method:'POST'});
+  const r = await fetch('/api/devices'); renderDevices(await r.json(), []);
+  $('status').className='status'; $('intent').textContent='等待输入…'; $('trace').textContent='等待输入…';
+};
+
+init();
+</script>
+</body>
+</html>

@@ -8,9 +8,9 @@
 - [x] Simulated adapter (intent → parameters, constraint clamping)
 - [x] REST reference implementation (FastAPI, 6 endpoints)
 - [x] MCP server reference implementation (5 tools, v1/v2 compatible)
-- [x] Test suite (21 tests: 14 SDK + 7 REST/MCP e2e)
+- [x] Test suite (30 tests: 14 SDK + 7 REST/MCP e2e + 9 NL demo)
 - [x] Schema validation CI (already configured)
-- [ ] End-to-end demo: natural language → LIP → simulated luminaires
+- [x] End-to-end demo: natural language → LIP → simulated luminaires (web UI)
 - [ ] Real protocol adapters (DALI/D4i, Matter, DMX/sACN)
 
 ## v0.2 — Context layer

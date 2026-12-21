@@ -60,7 +60,13 @@ class Capability:
         }
 
     def supports(self, intent: "Intent") -> bool:
-        """Whether this device declares support for the intent's type/value."""
+        """Whether this device declares support for the intent's type/value.
+
+        `release` is a universal intent (spec §5) — it restores defaults on any
+        device and does not need to be declared in the capability document.
+        """
+        if intent.intent == "release":
+            return True
         for entry in self.capabilities:
             if entry.get("intent") != intent.intent:
                 continue
