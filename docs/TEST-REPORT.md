@@ -4,7 +4,7 @@
 - **版本**：v0.1 Draft
 - **测试日期**：2026-12-21
 - **仓库**：https://github.com/kudled001-source/lighting-intent-protocol
-- **对应提交**：合规判定可视化对比页面
+- **对应提交**：v0.1 功能完整 — 真实网关 Transport + 可视化对比
 
 ---
 
@@ -12,24 +12,24 @@
 
 | 指标 | 结果 |
 |---|---|
-| 测试用例总数 | **83** |
-| 通过 | **83** |
+| 测试用例总数 | **102** |
+| 通过 | **102** |
 | 失败 | 0 |
 | 错误 | 0 |
 | 跳过 | 0 |
 | 通过率 | **100%** |
 | 总执行耗时 | ≈ 2.3 s（三套件独立运行合计） |
 
-五个测试分组全部通过，覆盖 LIP 协议核心引擎、硬件适配器骨架、光生物安全与频闪合规判定、REST 服务、MCP Server、自然语言端到端 Demo 以及合规可视化对比页面。
+五个测试分组全部通过，覆盖 LIP 协议核心引擎、适配器骨架与真实网关 Transport、光生物安全与频闪合规判定、REST 服务、MCP Server、自然语言端到端 Demo 以及合规可视化对比页面。
 
 | 测试套件 | 路径 | 用例数 | 通过 | 耗时 |
 |---|---|---:|---:|---:|
-| SDK 核心库（含适配器） | `sdk/python/tests/test_engine.py` + `test_adapters.py` | 28 | 28 | ≈ 506 ms |
+| SDK 核心库（含适配器与网关） | `sdk/python/tests/test_engine.py` + `test_adapters.py` + `test_gateways.py` | 47 | 47 | ≈ 510 ms |
 | 合规判定（新增） | `sdk/python/tests/test_compliance.py` | 28 | 28 | ≈ 200 ms |
 | REST / MCP 服务 | `server/tests` | 7 | 7 | ≈ 1.15 s |
 | 自然语言 Demo | `examples/nl-demo/tests` | 9 | 9 | ≈ 500 ms |
-| 合规可视化 Demo（新增） | `examples/compliance-demo/tests` | 11 | 11 | ≈ 2 ms |
-| **合计** | | **83** | **83** | **≈ 2.3 s** |
+| 合规可视化 Demo | `examples/compliance-demo/tests` | 11 | 11 | ≈ 2 ms |
+| **合计** | | **102** | **102** | **≈ 2.3 s** |
 
 > 说明：各套件首个用例耗时偏高（SDK 首个 ≈115 ms、REST/MCP 首个 ≈786 ms）为模块冷启动开销（jsonschema / FastAPI TestClient 首次初始化），非用例本身逻辑耗时。
 
@@ -179,6 +179,32 @@
 | 82 | `TestEndpoints.test_compare_unknown_profile` | 未知档位被拒绝 | PASS | 0.0 ms |
 | 83 | `TestEndpoints.test_custom_check` | `/api/check` 任意文档检查返回 PstLM 违规 | PASS | 0.0 ms |
 
+### 3.5 真实网关 Transport（19 个，`sdk/python/tests/test_gateways.py`）
+
+验证串口 / UDP / HTTP 网关 Transport 的帧编码、I/O 生命周期、错误转译（TransportError）与路由器配置化绑定。全部使用注入的伪端口/伪 socket/伪 opener，无需真实硬件或网络。
+
+| # | 用例 | 验证点 | 结果 | 耗时 |
+|---:|---|---|:---:|---:|
+| 84 | `TestSerialTransport.test_writes_raw_frame_and_connect_lifecycle` | 串口写原始帧、connect/close 生命周期 | PASS | 0.0 ms |
+| 85 | `TestSerialTransport.test_hex_encoding_and_terminator` | HEX 编码 + 结束符 | PASS | 0.0 ms |
+| 86 | `TestSerialTransport.test_reply_is_returned_as_hex` | 回复读取并按 HEX 返回 | PASS | 0.0 ms |
+| 87 | `TestSerialTransport.test_write_failure_becomes_transport_error` | 写失败转译为 TransportError | PASS | 0.0 ms |
+| 88 | `TestSerialTransport.test_missing_frame_rejected` | 缺 frame 字段拒绝 | PASS | 0.0 ms |
+| 89 | `TestSerialTransport.test_invalid_frame_bytes_rejected` | 越界字节（300）拒绝 | PASS | 0.0 ms |
+| 90 | `TestUDPTransport.test_sends_datagram_to_endpoint` | UDP 数据报发往 host:port | PASS | 0.0 ms |
+| 91 | `TestUDPTransport.test_reply_and_close` | UDP 回复读取与关闭 | PASS | 0.0 ms |
+| 92 | `TestUDPTransport.test_send_failure_becomes_transport_error` | 网络不可达转译为 TransportError | PASS | 0.0 ms |
+| 93 | `TestHTTPTransport.test_posts_command_json_and_parses_response` | POST 完整命令 JSON 并解析响应 | PASS | 0.0 ms |
+| 94 | `TestHTTPTransport.test_custom_headers_and_timeout` | 自定义请求头与超时 | PASS | 0.0 ms |
+| 95 | `TestHTTPTransport.test_non_json_response_is_text` | 非 JSON 响应按文本返回 | PASS | 0.0 ms |
+| 96 | `TestBuildTransport.test_build_known_kinds` | 工厂构建 serial/udp/http/logging | PASS | 0.0 ms |
+| 97 | `TestBuildTransport.test_transport_instance_passthrough` | Transport 实例透传 | PASS | 0.0 ms |
+| 98 | `TestBuildTransport.test_unknown_kind_and_missing_fields` | 未知类型 / 缺必填字段拒绝 | PASS | 0.0 ms |
+| 99 | `TestRouterIntegration.test_transport_specs_reach_real_gateway` | 配置化 transport 经路由抵达真实网关 | PASS | 0.0 ms |
+| 100 | `TestRouterIntegration.test_set_transport_replaces_adapter` | `set_transport` 替换适配器绑定 | PASS | 0.0 ms |
+| 101 | `TestRouterIntegration.test_transport_failure_is_conflict_not_crash` | 网关故障转 conflict 而非崩溃 | PASS | 0.0 ms |
+| 102 | `TestRouterIntegration.test_unknown_protocol_still_falls_back` | 未知协议回退模拟适配器 | PASS | 0.0 ms |
+
 ---
 
 ## 4. 协议规则覆盖矩阵
@@ -202,6 +228,7 @@
 | §9.6 频闪 | IEEE 1789 / PstLM / SVM、fail-closed | 34–39、42–45、48–51、55 |
 | 可解释性 | 决策轨迹（含合规判定轨迹） | 9、60、63、56、72 |
 | §9.6 可视化对比 | 标准限值曲线、档位/实践切换、图表数据展平 | 73–83 |
+| §7 网关 Transport | 串口/UDP/HTTP 帧编码、错误转译、配置化绑定 | 84–102 |
 
 ---
 
@@ -211,7 +238,7 @@
 # 安装核心依赖
 pip install jsonschema fastapi uvicorn mcp
 
-# 运行全部 83 个测试
+# 运行全部 102 个测试
 python -m unittest discover -s sdk/python/tests -v
 python -m unittest discover -s server/tests -v
 python -m unittest discover -s examples/nl-demo/tests -v
@@ -222,11 +249,11 @@ python -m unittest discover -s examples/compliance-demo/tests -v
 
 ## 6. 结论与已知限制
 
-**结论**：v0.1 的语义层协议参考实现质量稳定。83 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射、自然语言端到端链路与合规可视化对比页面，全部通过，无失败、无错误、无跳过。
+**结论**：v0.1 的语义层协议参考实现质量稳定，功能已完整（feature-complete）。102 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射、真实网关 Transport（串口/UDP/HTTP）与配置化绑定、自然语言端到端链路及合规可视化对比页面，全部通过，无失败、无错误、无跳过。
 
 **已知限制 / 未覆盖**：
 - **合规判定基于设备上传的测量数据**（`constraints.photometry`），非实时采集；没有测量的设备无法自证合规（fail-closed）。真实光学测量与遥测回流闭环规划于 v0.3。
-- 适配器为**骨架**：命令映射与帧结构已实现并测试，但真实硬件帧传输由注入的 `Transport` 负责；尚未接入真实 DALI 网关 / Matter 控制器 / DMX 发射器。
+- 网关 Transport 为**通用实现**：串口/UDP/HTTP 帧封装与错误转译已实现并测试，但厂商特定的载荷 schema、设备发现与Commissioning 由网关侧负责；尚未在真实 DALI 网关 / Matter 控制器 / DMX 发射器上做硬件在环验证。
 - LLM 解析器需外部 API Key，测试中未覆盖在线调用路径（默认回退到规则解析器）。
 - 并发意图提交、持久化与多进程状态同步未纳入本轮测试。
 

@@ -3,10 +3,11 @@
 Adapters translate a LIP intent into device parameters and then into
 protocol-specific wire commands. The LIP core stays transport-agnostic.
 
-> **v0.1 status: skeletons.** Command mapping and frame structure are real and
-> tested, but the physical bus is abstracted behind a `Transport`. No real
-> hardware is required — the default `LoggingTransport` records commands
-> instead of sending them.
+> **v0.1 status: command mapping + concrete gateway transports.** Command
+> mapping and frame structure are real and tested. The physical bus sits behind
+> a `Transport`; three concrete implementations (serial, UDP, HTTP/vendor SDK)
+> are included. No real hardware is required for tests — the default
+> `LoggingTransport` records commands instead of sending them.
 
 ## Architecture
 
@@ -30,6 +31,7 @@ Files (in `sdk/python/lip/adapters/`):
 | `param_mapping.py` | Shared intent -> physical parameter mapping (moods, phases, clamp) |
 | `base.py` | `Adapter` abstract interface |
 | `transport.py` | `Transport` abstraction + `LoggingTransport` / `CallbackTransport` / `NullTransport` |
+| `gateways.py` | Concrete `SerialTransport` / `UDPTransport` / `HTTPTransport` + `build_transport()` |
 | `dali.py` | DALI/D4i: short address, DAPC, DT8 colour temperature, RECALL_MAX |
 | `matter.py` | Matter: OnOff / LevelControl / ColorControl cluster commands |
 | `dmx.py` | DMX512/sACN: universe/channel 8-bit values |
@@ -43,8 +45,16 @@ DMX transmitter. Those are vendor-specific. LIP keeps them behind `Transport`:
 - `LoggingTransport` (default): records commands for tests/demos/dry-runs.
 - `CallbackTransport(fn)`: delegates `send(command_dict)` to any function —
   use this to bridge an existing driver.
-- Custom `Transport`: subclass and implement `send()` for serial, UDP, MQTT,
-  a vendor SDK, etc.
+- `SerialTransport(port, ...)`: RS485 / USB-to-DALI gateways. Raw or hex frame
+  encoding, optional reply read. pyserial is imported lazily (only needed when
+  a real port is opened).
+- `UDPTransport(host, port)`: datagram gateways (sACN/Art-Net bridges, UDP-to-DALI).
+- `HTTPTransport(url, ...)`: vendor SDK / REST gateways — POSTs the full command
+  as JSON, parses a JSON or text response.
+- Custom `Transport`: subclass and implement `send()` for MQTT, a vendor SDK, etc.
+
+All I/O failures raise `TransportError` (a `LIPError`), so the engine turns a
+disconnected gateway into a conflict instead of crashing the plan.
 
 ## Connecting real hardware
 
@@ -72,6 +82,27 @@ For Matter/DMX, inject a Transport bound to your controller/transmitter the
 same way. Unknown protocols fall back to the simulated adapter (recorded in
 `router.unknown_protocols`) so the engine never crashes.
 
+### Config-driven gateway binding
+
+Transports can be declared as config and bound per protocol — no glue code:
+
+```python
+from lip import LIPEngine
+
+engine = LIPEngine()
+engine.use_router({
+    "dali-2": {"kind": "serial", "port": "COM3", "baudrate": 115200, "encoding": "hex"},
+    "dmx":    {"kind": "udp", "host": "192.168.1.50", "port": 5568},
+    "matter": {"kind": "http", "url": "http://bridge.local/api/cmd",
+               "headers": {"Authorization": "Bearer TOKEN"}},
+})
+# Every DALI device now writes to COM3; DMX to the UDP bridge; Matter to REST.
+```
+
+`router.set_transport(protocol, spec)` replaces a binding at runtime. Both a
+config `dict` and a `Transport` instance are accepted. `build_transport(spec)`
+is available if you want to construct one directly.
+
 ## Command mappings (v0.1)
 
 | Intent | DALI | Matter | DMX |
@@ -88,12 +119,13 @@ temperature is converted to mireds (1,000,000/K). All mappings live in
 ## Tests
 
 ```bash
-python -m unittest discover -s sdk/python/tests -v   # 28 SDK tests incl. 14 adapter tests
+python -m unittest discover -s sdk/python/tests -v   # 75 SDK tests incl. 33 adapter/gateway tests
 ```
 
-## What is intentionally NOT in the skeleton
+## What is intentionally out of scope
 
-- Actual DALI/Matter/DMX frame **transmission** (that is the Transport's job).
 - DALI commissioning / addressing, Matter commissioning / fabric join, sACN
   discovery — these are gateway concerns, out of LIP's scope.
 - Calibration of the lux -> DALI-level curve against a specific ballast.
+- Vendor-specific payload schemas (use `HTTPTransport` / `CallbackTransport`
+  to adapt the JSON body to a specific gateway API).

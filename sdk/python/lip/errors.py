@@ -40,3 +40,14 @@ class ConflictError(LIPError):
 
     def __init__(self, message: str, details: dict | None = None):
         super().__init__(message, code="conflict", details=details)
+
+
+class TransportError(LIPError):
+    """A gateway/transport failed to open, write or read (spec §7).
+
+    Inherits LIPError on purpose: the engine turns it into a conflict instead
+    of an uncaught exception, so a disconnected gateway never crashes a plan.
+    """
+
+    def __init__(self, message: str, details: dict | None = None):
+        super().__init__(message, code="transport_error", details=details)

@@ -38,17 +38,25 @@ class LIPEngine:
         self._intents: dict[str, Intent] = {}
         self._explanations: dict[str, dict[str, Any]] = {}
 
-    def use_router(self, registry: Any | None = None) -> Any:
+    def use_router(
+        self,
+        registry: Any | None = None,
+        transport_specs: dict[str, Any] | None = None,
+    ) -> Any:
         """Switch to protocol routing so each device uses its own adapter.
 
-        Returns the AdapterRouter (and registry) so callers can inject real
-        Transports per protocol. Backwards compatible: default engine still
-        uses a single SimulatedAdapter unless this is called.
+        ``transport_specs`` maps a protocol name to a Transport spec dict or a
+        Transport instance, e.g. ``{'dali-2': {'kind':'serial','port':'COM3'}}``.
+        Returns the AdapterRouter so callers can also call ``set_transport``.
+        Backwards compatible: default engine still uses a single SimulatedAdapter.
         """
         from .adapters.registry import AdapterRegistry, AdapterRouter
 
+        # Tolerate use_router({'dali-2': {...}}) as a shorthand for transport_specs.
+        if isinstance(registry, dict) and transport_specs is None:
+            registry, transport_specs = None, registry
         reg = registry or AdapterRegistry()
-        self.adapter = AdapterRouter(reg)
+        self.adapter = AdapterRouter(reg, transport_specs=transport_specs)
         return self.adapter
 
     # ------------------------------------------------------------------ registry

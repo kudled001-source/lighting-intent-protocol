@@ -56,7 +56,7 @@ examples/compliance-demo/  Photobiological / flicker compliance visual compariso
 sdk/python/lip/    Python reference SDK (engine, validator, adapters)
 server/rest/       FastAPI REST reference service
 server/mcp/        MCP server (AI-agent native tools)
-adapters/          Protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) + docs
+adapters/          Protocol adapters + gateway transports (serial/UDP/HTTP) + docs
 ```
 
 ## Quick start
@@ -85,7 +85,12 @@ python examples/nl-demo/app.py     # open http://localhost:8012
 # 6. Compliance visual comparison (web UI)
 python examples/compliance-demo/app.py   # open http://localhost:8013
 
-# Run all tests (83 total)
+# 7. Bind real gateways (serial / UDP / vendor HTTP)
+from lip import LIPEngine
+engine = LIPEngine()
+engine.use_router({"dali-2": {"kind": "serial", "port": "COM3"}})
+
+# Run all tests (102 total)
 python -m unittest discover -s sdk/python/tests
 python -m unittest discover -s server/tests
 python -m unittest discover -s examples/nl-demo/tests
@@ -109,10 +114,12 @@ cat docs/lip-v0.1-core-design.md
 
 **v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service, MCP
 server, natural-language demo, real-protocol adapter skeletons (DALI/D4i,
-Matter, DMX/sACN), automated photobiological/flicker compliance checks
+Matter, DMX/sACN), concrete gateway `Transport` implementations (serial/UDP/
+vendor HTTP), automated photobiological/flicker compliance checks
 (IEC 62471, IEEE 1789, IEC TR 61547) and a visual compliance comparison page
-are implemented and tested (83 tests passing).
-Hardware integration via `Transport`; actual frame transmission is left to gateways.
+are implemented and tested (102 tests passing).
+Gateway binding is config-driven; vendor-specific payload schemas remain a
+gateway concern.
 See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
 
 Contributions and discussion are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -6,6 +6,7 @@ from .dali import DALIAdapter
 from .matter import MatterAdapter
 from .dmx import DMXAdapter
 from .transport import Transport, LoggingTransport, CallbackTransport, NullTransport
+from .gateways import SerialTransport, UDPTransport, HTTPTransport, build_transport
 from .registry import AdapterRegistry, AdapterRouter
 
 __all__ = [
@@ -18,6 +19,10 @@ __all__ = [
     "LoggingTransport",
     "CallbackTransport",
     "NullTransport",
+    "SerialTransport",
+    "UDPTransport",
+    "HTTPTransport",
+    "build_transport",
     "AdapterRegistry",
     "AdapterRouter",
 ]
