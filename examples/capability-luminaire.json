@@ -1,0 +1,31 @@
+{
+  "lip": "1.0",
+  "id": "urn:lip:h1:3f:open-office:north:lum-001",
+  "type": "luminaire",
+  "location": {
+    "building": "H1",
+    "floor": 3,
+    "room": "open-office",
+    "zone": "north-window"
+  },
+  "semantics": ["task", "ambient"],
+  "capabilities": [
+    {
+      "intent": "illuminance",
+      "range_lx": [100, 750],
+      "spectrum": { "cct_k": [2700, 6500], "cri_min": 80 },
+      "dimming": "continuous"
+    },
+    {
+      "intent": "atmosphere",
+      "supported": ["focus", "relax", "energize"]
+    }
+  ],
+  "telemetry": ["power_w", "temperature_c", "operating_hours", "faults"],
+  "constraints": {
+    "max_power_w": 65,
+    "flicker_pst_lm_max": 1.0,
+    "photobiological_risk_group": "RG0"
+  },
+  "bridge": { "protocol": "dali-2", "address": "A:12" }
+}

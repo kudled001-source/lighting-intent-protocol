@@ -1,0 +1,43 @@
+name: Validate examples against schemas
+
+on:
+  push:
+    paths:
+      - 'schema/**'
+      - 'examples/**'
+  pull_request:
+    paths:
+      - 'schema/**'
+      - 'examples/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install jsonschema
+        run: pip install jsonschema
+      - name: Validate all example documents
+        run: |
+          python - <<'PY'
+          import json, glob, jsonschema, sys
+          pairs = [
+            ("examples/capability-*.json", "schema/v0.1/capability.schema.json"),
+            ("examples/intent-*.json", "schema/v0.1/intent.schema.json"),
+          ]
+          ok = True
+          for pattern, schema_path in pairs:
+            schema = json.load(open(schema_path, encoding="utf-8"))
+            for f in glob.glob(pattern):
+              data = json.load(open(f, encoding="utf-8"))
+              try:
+                jsonschema.validate(data, schema)
+                print(f"OK   {f}")
+              except jsonschema.ValidationError as e:
+                print(f"FAIL {f}: {e.message}", file=sys.stderr)
+                ok = False
+          sys.exit(0 if ok else 1)
+          PY

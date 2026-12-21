@@ -1,0 +1,229 @@
+# LIP v0.1 — Lighting Intent Protocol 核心设计规范
+
+- **状态**: Draft v0.1（核心设计已定稿，细节待演进）
+- **定位**: 面向 AI 时代的开源照明控制协议，语义层 / 意图层协议
+- **许可证**: 建议 Apache-2.0（与 ALPINE 对齐，利于生态采用）
+- **MVP 范围**: 能力层（Capability）+ 意图层（Intent）
+- **交互范式**: JSON Schema + REST / MCP
+
+---
+
+## 1. 定位与边界
+
+LIP 不是又一套传输协议，而是**架在现有协议之上的语义层**。它标准化三件现有协议都没做的事：
+
+1. AI 如何读懂一盏灯"能做什么"（能力自描述）
+2. AI 如何下达"想要什么效果"而非"调哪个参数"（意图）
+3. 意图如何安全、可解释地收敛为执行（闭环与约束）
+
+**边界声明**：LIP 不定义物理层、链路层、寻址方式与线缆规范。DALI/D4i、Matter、DMX/sACN、BLE Mesh 是 LIP 的执行末端，通过桥接层接入。LIP 与 TALQ 是互补关系——TALQ 管 CMS 到网关的指令式管理，LIP 管 AI 到语义层的意图表达。
+
+---
+
+## 2. 设计原则
+
+| 原则 | 含义 |
+|---|---|
+| 意图与执行解耦 | AI 说"做什么"，本地控制器决定"怎么做"；断网时本地仍可运行 |
+| 安全即协议 | 光生物安全、频闪、功率上限是 Schema 内的硬约束，不可被意图覆盖 |
+| 可解释性 | 每次意图执行都附带决策理由、影响范围与使用的上下文 |
+| 隐私优先 | 上下文尽量本地推理，默认不上云；意图可脱敏上报 |
+| 能力先于控制 | 任何意图必须落到已声明能力的交集内，否则拒绝并说明 |
+
+---
+
+## 3. 架构总览
+
+```
+┌─────────────────────────────────────────────┐
+│  AI Agent / LLM        （语义意图源）       │
+└────────────────────┬────────────────────────┘
+                     │ JSON / MCP
+┌────────────────────▼────────────────────────┐
+│  LIP 核心（v0.1 实现两层，虚线为后续）      │
+│  ┌───────────────────────────────────────┐  │
+│  │ 意图层 Intent                         │  │
+│  │  词汇表 · 目标 · 约束 · 优先级 · 冲突 │  │
+│  ├───────────────────────────────────────┤  │
+│  │ 能力层 Capability                     │  │
+│  │  身份 · 位置 · 能力 · 状态 · 约束     │  │
+│  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤  │
+│  ┆ 上下文层 Context  （v0.2，规划）      ┆  │
+│  ├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤  │
+│  ┆ 自适应闭环 Adaptive（v0.3，规划）    ┆  │
+│  └───────────────────────────────────────┘  │
+└────────────────────┬────────────────────────┘
+                     │ 语义 → 参数映射
+┌────────────────────▼────────────────────────┐
+│  桥接层 / Adapter                           │
+│  Matter │ DALI/D4i │ DMX/sACN │ BLE Mesh    │
+└─────────────────────────────────────────────┘
+```
+
+---
+
+## 4. 能力层规范（Capability Schema）
+
+能力层是 AI 可读的设备自描述。核心字段：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | string (URN) | 设备全局唯一标识 |
+| `type` | enum | `luminaire` / `sensor` / `controller` / `group` |
+| `location` | object | 建筑/楼层/房间/区域的空间语义 |
+| `semantics` | string[] | 语义角色标签，如 `task` / `ambient` / `accent` |
+| `capabilities` | object[] | 可接受的意图类型及其参数范围 |
+| `telemetry` | string[] | 可上报的状态量 |
+| `constraints` | object | 安全与物理硬约束 |
+| `bridge` | object | 底层协议与地址（对 AI 透明） |
+
+### 示例
+
+```json
+{
+  "lip": "1.0",
+  "id": "urn:lip:h1:3f:open-office:north:lum-001",
+  "type": "luminaire",
+  "location": { "building": "H1", "floor": 3, "room": "open-office", "zone": "north-window" },
+  "semantics": ["task", "ambient"],
+  "capabilities": [
+    {
+      "intent": "illuminance",
+      "range_lx": [100, 750],
+      "spectrum": { "cct_k": [2700, 6500], "cri_min": 80 },
+      "dimming": "continuous"
+    },
+    {
+      "intent": "atmosphere",
+      "supported": ["focus", "relax", "energize"]
+    }
+  ],
+  "telemetry": ["power_w", "temperature_c", "operating_hours", "faults"],
+  "constraints": {
+    "max_power_w": 65,
+    "flicker_pst_lm_max": 1.0,
+    "photobiological_risk_group": "RG0"
+  },
+  "bridge": { "protocol": "dali-2", "address": "A:12" }
+}
+```
+
+**关键点**：`bridge` 字段让 AI 无需理解 DALI 地址或 Matter Cluster，`constraints` 把安全边界写进协议而非实现细节。
+
+---
+
+## 5. 意图层规范（Intent Schema）
+
+意图层定义"想要什么效果"。v0.1 的意图词汇表（最小集）：
+
+| 意图 | 语义 | 关键参数 |
+|---|---|---|
+| `illuminance` | 达到目标照度 | `target_lx`, `cct_k` |
+| `atmosphere` | 氛围模式 | `mood`: focus / relax / energize |
+| `accent` | 突出主体 | `target`, `contrast_ratio` |
+| `circadian` | 节律照明 | `phase`, `melanopic_ratio` |
+| `energy` | 节能优先 | `budget_w`, `comfort_floor` |
+| `release` | 释放/恢复默认 | `scope` |
+
+### 示例
+
+```json
+{
+  "lip": "1.0",
+  "intent_id": "int-20261221-001",
+  "intent": "atmosphere",
+  "target": { "zone": "north-window", "scope": "room" },
+  "value": "focus",
+  "constraints": {
+    "priority": 7,
+    "energy_budget_w": 300,
+    "window": "09:00-12:00",
+    "respect_circadian": true
+  },
+  "explain": "上午专注场景，优先提升警觉度同时控制能耗",
+  "source": "agent"
+}
+```
+
+### 冲突消解规则（确定性）
+
+多个意图作用于同一目标时，按以下顺序收敛：
+
+1. **硬约束优先**：`constraints` 中的安全项不可被任何意图覆盖
+2. **优先级**：`priority` 数值高者胜
+3. **约束收紧度**：同优先级时，能耗预算更低者胜（更保守）
+4. **时间窗口**：仅当前时间落在 `window` 内的意图生效
+5. **无法收敛**：返回 `conflict` 状态 + 冲突意图列表 + 建议，绝不静默覆盖
+
+---
+
+## 6. 交互范式：JSON Schema + REST / MCP
+
+### REST 端点（v0.1）
+
+| 方法 | 路径 | 用途 |
+|---|---|---|
+| `GET` | `/lip/v1/capabilities` | 发现全部设备能力 |
+| `GET` | `/lip/v1/capabilities/{id}` | 查询单设备能力 |
+| `POST` | `/lip/v1/intents` | 提交意图，返回 `intent_id` 与执行计划 |
+| `GET` | `/lip/v1/intents/{id}` | 查询意图执行状态 |
+| `GET` | `/lip/v1/explanations/{id}` | 获取决策解释 |
+| `POST` | `/lip/v1/intents/{id}/release` | 释放意图，恢复上级策略 |
+
+### MCP Tools（面向 AI Agent）
+
+| Tool | 说明 |
+|---|---|
+| `lip.discover` | 列出可用设备及语义能力 |
+| `lip.describe_capability` | 返回某设备的完整能力描述 |
+| `lip.apply_intent` | 提交一个意图，返回计划与解释 |
+| `lip.explain` | 解释某次意图的决策依据 |
+| `lip.release` | 释放意图 |
+
+MCP 是 LIP 的关键差异化——它让 LIP 原生对接主流 AI Agent 生态，D4i/Matter/TALQ 都没做这一层。
+
+---
+
+## 7. 与现有标准的关系
+
+| 协议 | 关系 | 桥接方式 |
+|---|---|---|
+| DALI / D4i | 执行末端，提供资产/诊断/能耗数据 | 能力层 `bridge.protocol = dali-2` |
+| Matter | 执行末端，提供跨生态连接 | 映射到 Level Control / Color Control Cluster |
+| TALQ | 上层互补，管 CMS↔网关管理 | LIP 意图可下发为 TALQ 指令 |
+| DMX / sACN | 执行末端（舞台/景观） | 意图映射为 DMX 通道值 |
+| GDTF / UDR | 语义模型参考 | 借鉴设备语义描述思路 |
+
+---
+
+## 8. MVP 范围与路线图
+
+### v0.1（当前）
+- [x] 能力层 Schema 定稿
+- [x] 意图层词汇表与冲突消解定稿
+- [ ] JSON Schema 文件与校验器
+- [ ] REST 参考实现（含模拟桥接）
+- [ ] MCP Server 参考实现
+- [ ] 至少一个演示：用自然语言让 AI 调用 LIP 控制模拟灯具
+
+### v0.2（规划）
+- 上下文层：人/空间/环境/能耗的标准化语义
+- 更丰富的意图词汇（场景理解、多目标优化）
+
+### v0.3（规划）
+- 自适应闭环：可解释性、回滚、学习反馈
+- 安全边界的自动化合规检查
+
+---
+
+## 9. 开放问题
+
+1. 能力层的 `semantics` 标签是否需要官方词表（类似 schema.org 的枚举）？
+2. 意图的 `priority` 由谁赋予——AI、用户、还是策略引擎？
+3. 是否需要在协议层定义意图的"过期时间"以避免陈旧意图长期生效？
+4. 多租户场景下，意图的作用域隔离如何表达？
+5. 是否设立类似 DALI Alliance 的认证机制，还是纯开源自认证？
+
+---
+
+*文档由 WorkBuddy 生成，作为 LIP 项目核心设计基准。后续变更请在此文件上迭代。*

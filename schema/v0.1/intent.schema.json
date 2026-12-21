@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kudled001-source/lighting-intent-protocol/blob/main/schema/v0.1/intent.schema.json",
+  "title": "LIP Intent Document v0.1",
+  "description": "A semantic lighting intent submitted by an AI agent or human.",
+  "type": "object",
+  "required": ["lip", "intent_id", "intent", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "lip": {
+      "const": "1.0",
+      "description": "LIP protocol version"
+    },
+    "intent_id": {
+      "type": "string",
+      "description": "Unique identifier for this intent"
+    },
+    "intent": {
+      "enum": ["illuminance", "atmosphere", "accent", "circadian", "energy", "release"]
+    },
+    "target": {
+      "type": "object",
+      "required": ["scope"],
+      "properties": {
+        "zone": { "type": "string" },
+        "room": { "type": "string" },
+        "device": { "type": "string" },
+        "scope": { "enum": ["device", "zone", "room", "building"] }
+      }
+    },
+    "value": {
+      "description": "Intent-specific value (mood name, lux target, etc.)"
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "energy_budget_w": { "type": "number", "minimum": 0 },
+        "window": { "type": "string", "description": "Active time window, e.g. 09:00-12:00" },
+        "respect_circadian": { "type": "boolean" }
+      }
+    },
+    "explain": {
+      "type": "string",
+      "description": "Human-readable reason for this intent"
+    },
+    "source": {
+      "enum": ["agent", "human", "policy"],
+      "description": "Origin of the intent"
+    }
+  }
+}

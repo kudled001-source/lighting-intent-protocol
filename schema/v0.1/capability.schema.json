@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kudled001-source/lighting-intent-protocol/blob/main/schema/v0.1/capability.schema.json",
+  "title": "LIP Capability Document v0.1",
+  "description": "AI-readable self-description of a lighting-capable device or group.",
+  "type": "object",
+  "required": ["lip", "id", "type", "location", "capabilities", "constraints"],
+  "additionalProperties": false,
+  "properties": {
+    "lip": {
+      "const": "1.0",
+      "description": "LIP protocol version"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^urn:lip:.+",
+      "description": "Globally unique device identifier as a URN"
+    },
+    "type": {
+      "enum": ["luminaire", "sensor", "controller", "group"]
+    },
+    "location": {
+      "type": "object",
+      "required": ["building", "zone"],
+      "properties": {
+        "building": { "type": "string" },
+        "floor": { "type": ["string", "integer"] },
+        "room": { "type": "string" },
+        "zone": { "type": "string" }
+      }
+    },
+    "semantics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Semantic role tags, e.g. task / ambient / accent"
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["intent"],
+        "properties": {
+          "intent": {
+            "enum": ["illuminance", "atmosphere", "accent", "circadian", "energy", "release"]
+          },
+          "range_lx": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "spectrum": {
+            "type": "object",
+            "properties": {
+              "cct_k": {
+                "type": "array",
+                "items": { "type": "integer" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "cri_min": { "type": "integer", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "dimming": { "enum": ["continuous", "stepped", "onoff"] },
+          "supported": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "telemetry": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "constraints": {
+      "type": "object",
+      "required": ["photobiological_risk_group"],
+      "properties": {
+        "max_power_w": { "type": "number", "minimum": 0 },
+        "flicker_pst_lm_max": { "type": "number", "minimum": 0 },
+        "photobiological_risk_group": { "enum": ["RG0", "RG1", "RG2", "RG3"] }
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "properties": {
+        "protocol": { "type": "string" },
+        "address": { "type": "string" }
+      }
+    }
+  }
+}
