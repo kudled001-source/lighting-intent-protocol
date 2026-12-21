@@ -52,6 +52,7 @@ docs/              Specification and design documents
 schema/v0.1/       JSON Schema definitions (capability, intent)
 examples/          Example capability & intent documents
 examples/nl-demo/  Natural-language end-to-end demo (web UI)
+examples/compliance-demo/  Photobiological / flicker compliance visual comparison (web UI)
 sdk/python/lip/    Python reference SDK (engine, validator, adapters)
 server/rest/       FastAPI REST reference service
 server/mcp/        MCP server (AI-agent native tools)
@@ -81,10 +82,14 @@ python server/mcp/server.py
 # 5. Natural-language end-to-end demo (web UI)
 python examples/nl-demo/app.py     # open http://localhost:8012
 
-# Run all tests (72 total)
+# 6. Compliance visual comparison (web UI)
+python examples/compliance-demo/app.py   # open http://localhost:8013
+
+# Run all tests (83 total)
 python -m unittest discover -s sdk/python/tests
 python -m unittest discover -s server/tests
 python -m unittest discover -s examples/nl-demo/tests
+python -m unittest discover -s examples/compliance-demo/tests
 
 # Browse the core design
 cat docs/lip-v0.1-core-design.md
@@ -104,8 +109,9 @@ cat docs/lip-v0.1-core-design.md
 
 **v0.1 — Draft.** Core design, JSON Schemas, Python SDK, REST service, MCP
 server, natural-language demo, real-protocol adapter skeletons (DALI/D4i,
-Matter, DMX/sACN) and automated photobiological/flicker compliance checks
-(IEC 62471, IEEE 1789, IEC TR 61547) are implemented and tested (72 tests passing).
+Matter, DMX/sACN), automated photobiological/flicker compliance checks
+(IEC 62471, IEEE 1789, IEC TR 61547) and a visual compliance comparison page
+are implemented and tested (83 tests passing).
 Hardware integration via `Transport`; actual frame transmission is left to gateways.
 See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).
 

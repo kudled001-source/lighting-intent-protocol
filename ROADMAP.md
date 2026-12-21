@@ -8,11 +8,12 @@
 - [x] Simulated adapter (intent → parameters, constraint clamping)
 - [x] REST reference implementation (FastAPI, 6 endpoints)
 - [x] MCP server reference implementation (5 tools, v1/v2 compatible)
-- [x] Test suite (72 tests: 56 SDK incl. 14 adapter + 28 compliance + 7 REST/MCP e2e + 9 NL demo)
+- [x] Test suite (83 tests: 56 SDK incl. 14 adapter + 28 compliance + 7 REST/MCP e2e + 9 NL demo + 11 compliance demo)
 - [x] Schema validation CI (already configured)
 - [x] End-to-end demo: natural language → LIP → simulated luminaires (web UI)
 - [x] Real protocol adapter skeletons (DALI/D4i, Matter, DMX/sACN) + Transport abstraction
 - [x] Photobiological / flicker automated compliance checks — IEC 62471, IEEE 1789, IEC TR 61547-1/-2 (spec §9.6)
+- [x] Compliance visual comparison page — standards curves, device dots, profile comparison (web UI)
 - [ ] Hardware integration: real gateways implementing Transport (serial/UDP/vendor SDK)
 
 ## v0.2 — Context layer

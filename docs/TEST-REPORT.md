@@ -4,7 +4,7 @@
 - **版本**：v0.1 Draft
 - **测试日期**：2026-12-21
 - **仓库**：https://github.com/kudled001-source/lighting-intent-protocol
-- **对应提交**：光生物安全与频闪自动合规判定
+- **对应提交**：合规判定可视化对比页面
 
 ---
 
@@ -12,15 +12,15 @@
 
 | 指标 | 结果 |
 |---|---|
-| 测试用例总数 | **72** |
-| 通过 | **72** |
+| 测试用例总数 | **83** |
+| 通过 | **83** |
 | 失败 | 0 |
 | 错误 | 0 |
 | 跳过 | 0 |
 | 通过率 | **100%** |
 | 总执行耗时 | ≈ 2.3 s（三套件独立运行合计） |
 
-四个测试分组全部通过，覆盖 LIP 协议核心引擎、硬件适配器骨架、光生物安全与频闪合规判定、REST 服务、MCP Server 以及自然语言端到端 Demo。
+五个测试分组全部通过，覆盖 LIP 协议核心引擎、硬件适配器骨架、光生物安全与频闪合规判定、REST 服务、MCP Server、自然语言端到端 Demo 以及合规可视化对比页面。
 
 | 测试套件 | 路径 | 用例数 | 通过 | 耗时 |
 |---|---|---:|---:|---:|
@@ -28,7 +28,8 @@
 | 合规判定（新增） | `sdk/python/tests/test_compliance.py` | 28 | 28 | ≈ 200 ms |
 | REST / MCP 服务 | `server/tests` | 7 | 7 | ≈ 1.15 s |
 | 自然语言 Demo | `examples/nl-demo/tests` | 9 | 9 | ≈ 500 ms |
-| **合计** | | **72** | **72** | **≈ 2.3 s** |
+| 合规可视化 Demo（新增） | `examples/compliance-demo/tests` | 11 | 11 | ≈ 2 ms |
+| **合计** | | **83** | **83** | **≈ 2.3 s** |
 
 > 说明：各套件首个用例耗时偏高（SDK 首个 ≈115 ms、REST/MCP 首个 ≈786 ms）为模块冷启动开销（jsonschema / FastAPI TestClient 首次初始化），非用例本身逻辑耗时。
 
@@ -160,6 +161,24 @@
 | 71 | `TestEndToEnd.test_full_building_release` | 全楼 release 覆盖全部 6 台设备 | PASS | 39.3 ms |
 | 72 | `TestEndToEnd.test_decision_trace` | 端到端执行产生可解释决策轨迹 | PASS | 40.5 ms |
 
+### 3.4 合规可视化 Demo（11 个，`examples/compliance-demo/tests/test_demo.py`）
+
+验证可视化页面后端：设备夹具覆盖判定空间、图表数据展平、档位/实践对比与自定义检查端点。
+
+| # | 用例 | 验证点 | 结果 | 耗时 |
+|---:|---|---|:---:|---:|
+| 73 | `TestFixtures.test_fleet_covers_decision_space` | 8 台设备覆盖声明型/虚标/高频频闪等场景 | PASS | 0.0 ms |
+| 74 | `TestFixtures.test_profiles_are_monotonic` | 三档意图约束严格度递增（sensitive < office） | PASS | 0.0 ms |
+| 75 | `TestSummary.test_exposure_time_converts_to_luminance` | 暴露时间 → 等效 L_B 与风险组（RG1） | PASS | 0.5 ms |
+| 76 | `TestSummary.test_unrestricted_frequency_passes_ieee1789` | 2 kHz 不受 IEEE 1789 限值约束 | PASS | 0.0 ms |
+| 77 | `TestEndpoints.test_meta` | `/api/meta` 返回标准常量、档位与实践 | PASS | 0.0 ms |
+| 78 | `TestEndpoints.test_devices` | `/api/devices` 返回 8 台设备的图表数据 | PASS | 0.0 ms |
+| 79 | `TestEndpoints.test_compare_default_profile` | 默认档位合规 4 / 错误 4 | PASS | 0.0 ms |
+| 80 | `TestEndpoints.test_compare_stricter_profile_filters_more` | 严格档位过滤更多设备 | PASS | 0.0 ms |
+| 81 | `TestEndpoints.test_compare_rp2_is_stricter_than_rp1` | RP2 实践比 RP1 更严格 | PASS | 0.0 ms |
+| 82 | `TestEndpoints.test_compare_unknown_profile` | 未知档位被拒绝 | PASS | 0.0 ms |
+| 83 | `TestEndpoints.test_custom_check` | `/api/check` 任意文档检查返回 PstLM 违规 | PASS | 0.0 ms |
+
 ---
 
 ## 4. 协议规则覆盖矩阵
@@ -182,6 +201,7 @@
 | §9.6 光生物安全 | IEC 62471 分级、虚标检测、意图侧风险组上限 | 29–33、40–41、46–47、52 |
 | §9.6 频闪 | IEEE 1789 / PstLM / SVM、fail-closed | 34–39、42–45、48–51、55 |
 | 可解释性 | 决策轨迹（含合规判定轨迹） | 9、60、63、56、72 |
+| §9.6 可视化对比 | 标准限值曲线、档位/实践切换、图表数据展平 | 73–83 |
 
 ---
 
@@ -191,17 +211,18 @@
 # 安装核心依赖
 pip install jsonschema fastapi uvicorn mcp
 
-# 运行全部 72 个测试
+# 运行全部 83 个测试
 python -m unittest discover -s sdk/python/tests -v
 python -m unittest discover -s server/tests -v
 python -m unittest discover -s examples/nl-demo/tests -v
+python -m unittest discover -s examples/compliance-demo/tests -v
 ```
 
 ---
 
 ## 6. 结论与已知限制
 
-**结论**：v0.1 的语义层协议参考实现质量稳定。72 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射与自然语言端到端链路，全部通过，无失败、无错误、无跳过。
+**结论**：v0.1 的语义层协议参考实现质量稳定。83 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射、自然语言端到端链路与合规可视化对比页面，全部通过，无失败、无错误、无跳过。
 
 **已知限制 / 未覆盖**：
 - **合规判定基于设备上传的测量数据**（`constraints.photometry`），非实时采集；没有测量的设备无法自证合规（fail-closed）。真实光学测量与遥测回流闭环规划于 v0.3。
