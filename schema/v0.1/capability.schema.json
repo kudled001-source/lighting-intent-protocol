@@ -4,7 +4,7 @@
   "title": "LIP Capability Document v0.1",
   "description": "AI-readable self-description of a lighting-capable device or group.",
   "type": "object",
-  "required": ["lip", "id", "type", "location", "capabilities", "constraints"],
+  "required": ["lip", "id", "tenant", "type", "location", "capabilities", "constraints"],
   "additionalProperties": false,
   "properties": {
     "lip": {
@@ -15,6 +15,10 @@
       "type": "string",
       "pattern": "^urn:lip:.+",
       "description": "Globally unique device identifier as a URN"
+    },
+    "tenant": {
+      "type": "string",
+      "description": "Tenant identifier for scope isolation (see 9.4)"
     },
     "type": {
       "enum": ["luminaire", "sensor", "controller", "group"]
@@ -31,8 +35,11 @@
     },
     "semantics": {
       "type": "array",
-      "items": { "type": "string" },
-      "description": "Semantic role tags, e.g. task / ambient / accent"
+      "items": {
+        "type": "string",
+        "pattern": "^(task|ambient|accent|focus|wash|emergency|circulation|vendor:.+)$"
+      },
+      "description": "Core vocabulary plus vendor: namespace extensions (see 9.1)"
     },
     "capabilities": {
       "type": "array",

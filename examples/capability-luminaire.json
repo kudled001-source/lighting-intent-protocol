@@ -1,6 +1,7 @@
 {
   "lip": "1.0",
   "id": "urn:lip:h1:3f:open-office:north:lum-001",
+  "tenant": "acme-hq",
   "type": "luminaire",
   "location": {
     "building": "H1",
@@ -8,7 +9,7 @@
     "room": "open-office",
     "zone": "north-window"
   },
-  "semantics": ["task", "ambient"],
+  "semantics": ["task", "ambient", "vendor:acme:retail-highlight"],
   "capabilities": [
     {
       "intent": "illuminance",

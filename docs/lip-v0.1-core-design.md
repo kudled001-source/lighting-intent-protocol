@@ -1,6 +1,6 @@
 # LIP v0.1 — Lighting Intent Protocol 核心设计规范
 
-- **状态**: Draft v0.1（核心设计已定稿，细节待演进）
+- **状态**: Draft v0.1（核心设计已定稿；5 项关键决策已决议，见第 9 节）
 - **定位**: 面向 AI 时代的开源照明控制协议，语义层 / 意图层协议
 - **许可证**: 建议 Apache-2.0（与 ALPINE 对齐，利于生态采用）
 - **MVP 范围**: 能力层（Capability）+ 意图层（Intent）
@@ -71,7 +71,7 @@ LIP 不是又一套传输协议，而是**架在现有协议之上的语义层**
 | `id` | string (URN) | 设备全局唯一标识 |
 | `type` | enum | `luminaire` / `sensor` / `controller` / `group` |
 | `location` | object | 建筑/楼层/房间/区域的空间语义 |
-| `semantics` | string[] | 语义角色标签，如 `task` / `ambient` / `accent` |
+| `semantics` | string[] | 语义角色标签，核心词表 + `vendor:` 命名空间扩展（见 9.1） |
 | `capabilities` | object[] | 可接受的意图类型及其参数范围 |
 | `telemetry` | string[] | 可上报的状态量 |
 | `constraints` | object | 安全与物理硬约束 |
@@ -131,29 +131,34 @@ LIP 不是又一套传输协议，而是**架在现有协议之上的语义层**
 {
   "lip": "1.0",
   "intent_id": "int-20261221-001",
+  "tenant": "acme-hq",
+  "tier": 3,
   "intent": "atmosphere",
   "target": { "zone": "north-window", "scope": "room" },
   "value": "focus",
   "constraints": {
-    "priority": 7,
     "energy_budget_w": 300,
     "window": "09:00-12:00",
     "respect_circadian": true
   },
+  "ttl_seconds": 14400,
   "explain": "上午专注场景，优先提升警觉度同时控制能耗",
   "source": "agent"
 }
 ```
+
+`priority` 已被分层模型取代：用 `tier`（0-3，见 9.2）+ `source` 表达权限层级，不再由 AI 自赋数值。
 
 ### 冲突消解规则（确定性）
 
 多个意图作用于同一目标时，按以下顺序收敛：
 
 1. **硬约束优先**：`constraints` 中的安全项不可被任何意图覆盖
-2. **优先级**：`priority` 数值高者胜
-3. **约束收紧度**：同优先级时，能耗预算更低者胜（更保守）
-4. **时间窗口**：仅当前时间落在 `window` 内的意图生效
-5. **无法收敛**：返回 `conflict` 状态 + 冲突意图列表 + 建议，绝不静默覆盖
+2. **层级优先**：`tier` 数值低者胜（T0 安全 > T1 策略 > T2 用户 > T3 AI），下层永不覆盖上层
+3. **同层排序**：同 tier 内按 `source` 权限、再按时间（新者胜）与能耗预算（更低者胜）收敛
+4. **时间窗口**：仅当前时间落在 `window` 内、且未超过 `ttl_seconds` 的意图生效
+5. **作用域校验**：`target` 必须在调用者 `tenant` 的授权子树内，越界直接拒绝（见 9.4）
+6. **无法收敛**：返回 `conflict` 状态 + 冲突意图列表 + 建议，绝不静默覆盖
 
 ---
 
@@ -216,13 +221,48 @@ MCP 是 LIP 的关键差异化——它让 LIP 原生对接主流 AI Agent 生�
 
 ---
 
-## 9. 开放问题
+## 9. 关键决策（已决议 v0.1）
 
-1. 能力层的 `semantics` 标签是否需要官方词表（类似 schema.org 的枚举）？
-2. 意图的 `priority` 由谁赋予——AI、用户、还是策略引擎？
-3. 是否需要在协议层定义意图的"过期时间"以避免陈旧意图长期生效？
-4. 多租户场景下，意图的作用域隔离如何表达？
-5. 是否设立类似 DALI Alliance 的认证机制，还是纯开源自认证？
+以下五项曾为开放问题，现已决议并生效。
+
+### 9.1 语义词表 —— 混合模式
+核心语义角色采用固定词表，同时允许厂商命名空间扩展。
+- 核心词表（封闭枚举）：`task` / `ambient` / `accent` / `focus` / `wash` / `emergency` / `circulation`
+- 厂商扩展：以 `vendor:` 前缀，如 `vendor:acme:retail-highlight`
+- AI 遇到未知 `vendor:` 标签时降级为通用处理，不得据此执行安全敏感动作
+
+### 9.2 优先级 —— 分层模型
+优先级不是单一数字，而是 `(tier, source, time)` 三元组。层级固定：
+
+| tier | 层级 | 来源 | 可否被覆盖 |
+|---|---|---|---|
+| 0 | Safety 安全与应急 | 系统级 | 不可覆盖 |
+| 1 | Policy 策略引擎 | 建筑管理 / 节能规则 | 仅同级更高权限 |
+| 2 | User 用户偏好 | 用户显式设定 | 同级更新者胜 |
+| 3 | Agent AI 意图 | AI 自动生成 | 可被任意上层覆盖 |
+
+跨层一律低 tier 数值优先；同层内按 source 权限、时间、能耗预算收敛。AI 永远不能覆盖安全与策略层。
+
+### 9.3 意图过期时间 —— 定义，按类型设默认值
+每个意图携带 `ttl_seconds` 或 `expires_at`。默认值：
+- `atmosphere` / `accent`：14400 秒（4 小时）
+- `illuminance`：无默认过期，需显式 `release`
+- `energy`：一个调度周期
+- `release` / 安全类：永不过期
+
+过期后自动回落到上一级有效策略，而非停留在最后状态。
+
+### 9.4 多租户作用域 —— tenant 字段 + 树形作用域
+- 每个 intent 与 capability 均带 `tenant` 字段
+- 作用域为树形：`campus > building > floor > room > zone`
+- 意图的 `target` 必须落在调用者 `tenant` 的授权子树内，越界直接拒绝
+- 协议只定义作用域声明格式与越界检查规则；实际鉴权交给控制器/网关（与 Matter ACL 思路一致）
+
+### 9.5 认证机制 —— 渐进式自认证
+- v0.1 起提供免费的 conformance test suite
+- 三级认证：LIP-Core（设备/能力）、LIP-Adapter（桥接实现）、LIP-Agent（AI 客户端）
+- 通过测试的实现可在仓库注册，公开声明合规等级
+- 生态成熟后再讨论成立联盟或基金会
 
 ---
 

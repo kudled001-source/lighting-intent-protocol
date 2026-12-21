@@ -4,7 +4,7 @@
   "title": "LIP Intent Document v0.1",
   "description": "A semantic lighting intent submitted by an AI agent or human.",
   "type": "object",
-  "required": ["lip", "intent_id", "intent", "target"],
+  "required": ["lip", "intent_id", "tenant", "tier", "intent", "target"],
   "additionalProperties": false,
   "properties": {
     "lip": {
@@ -14,6 +14,16 @@
     "intent_id": {
       "type": "string",
       "description": "Unique identifier for this intent"
+    },
+    "tenant": {
+      "type": "string",
+      "description": "Tenant identifier for scope isolation (see 9.4)"
+    },
+    "tier": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Priority tier: 0=Safety, 1=Policy, 2=User, 3=Agent (see 9.2)"
     },
     "intent": {
       "enum": ["illuminance", "atmosphere", "accent", "circadian", "energy", "release"]
@@ -34,18 +44,28 @@
     "constraints": {
       "type": "object",
       "properties": {
-        "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
         "energy_budget_w": { "type": "number", "minimum": 0 },
         "window": { "type": "string", "description": "Active time window, e.g. 09:00-12:00" },
         "respect_circadian": { "type": "boolean" }
-      }
+      },
+      "description": "Safety constraints live in capability.schema.json, not here"
+    },
+    "ttl_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Intent lifetime; defaults by intent type (see 9.3)"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Absolute expiry (alternative to ttl_seconds)"
     },
     "explain": {
       "type": "string",
       "description": "Human-readable reason for this intent"
     },
     "source": {
-      "enum": ["agent", "human", "policy"],
+      "enum": ["agent", "human", "policy", "system"],
       "description": "Origin of the intent"
     }
   }

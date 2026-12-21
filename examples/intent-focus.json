@@ -1,15 +1,17 @@
 {
   "lip": "1.0",
   "intent_id": "int-20261221-001",
+  "tenant": "acme-hq",
+  "tier": 3,
   "intent": "atmosphere",
   "target": { "zone": "north-window", "scope": "room" },
   "value": "focus",
   "constraints": {
-    "priority": 7,
     "energy_budget_w": 300,
     "window": "09:00-12:00",
     "respect_circadian": true
   },
+  "ttl_seconds": 14400,
   "explain": "上午专注场景，优先提升警觉度同时控制能耗",
   "source": "agent"
 }
