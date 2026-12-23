@@ -5,7 +5,13 @@ charts. Eight example luminaires — with measured photometry — are checked by
 the same `ComplianceChecker` the engine uses, then plotted against the IEC 62471
 risk-group bands, the IEEE 1789 flicker curve, and the PstLM / SVM limits.
 
-## Run
+## Live page
+
+**https://kudled001-source.github.io/lighting-intent-protocol/** — hosted on
+GitHub Pages from the `gh-pages` branch (static build of this demo, no backend
+required). The repository `homepage` field points here too.
+
+## Run locally (live backend)
 
 ```bash
 # From repo root
@@ -13,6 +19,23 @@ pip install -r server/rest/requirements.txt   # fastapi + uvicorn
 python examples/compliance-demo/app.py
 # open http://localhost:8013
 ```
+
+The local server calls `ComplianceChecker` on every request, including
+`POST /api/check` for arbitrary capability/intent documents.
+
+## Static build (GitHub Pages)
+
+```bash
+python examples/compliance-demo/build_static.py
+# writes examples/compliance-demo/site/{index.html,data.js,data.json}
+```
+
+`build_static.py` runs the **same** `meta()` / `compare()` functions for all
+3 intent profiles x 2 IEEE 1789 practices and embeds their results in
+`data.js` as `window.LIP_STATIC_DATA`. The page detects this object and skips
+all `fetch` calls, so every chart, selector and detail panel works offline
+with real checker output. To republish, copy `site/*` to the root of the
+`gh-pages` branch.
 
 ## What you can compare
 
@@ -60,5 +83,5 @@ errors, warnings and standard references.
 ## Tests
 
 ```bash
-python -m unittest discover -s examples/compliance-demo/tests -v   # 11 tests
+python -m unittest discover -s examples/compliance-demo/tests -v   # 15 tests
 ```

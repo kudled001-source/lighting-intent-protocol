@@ -7,6 +7,8 @@ LIP is an open-source protocol that gives AI agents and humans a shared language
 to express *intent* for lighting systems — and a safe, explainable path from
 intent to execution across DALI, Matter, DMX and more.
 
+**Live demo:** [Compliance visual comparison](https://kudled001-source.github.io/lighting-intent-protocol/) — IEC 62471 / IEEE 1789 / PstLM / SVM charts driven by the real checker (GitHub Pages).
+
 ## Why LIP
 
 Existing lighting protocols are excellent at moving parameters around:
@@ -85,6 +87,8 @@ python examples/nl-demo/app.py     # open http://localhost:8012
 
 # 6. Compliance visual comparison (web UI)
 python examples/compliance-demo/app.py   # open http://localhost:8013
+#    live: https://kudled001-source.github.io/lighting-intent-protocol/
+#    static build for Pages: python examples/compliance-demo/build_static.py
 
 # 7. Bind real gateways (serial / UDP / vendor HTTP)
 from lip import LIPEngine
@@ -94,7 +98,7 @@ engine.use_router({"dali-2": {"kind": "serial", "port": "COM3"}})
 # 8. Vendor-specific RS485 DALI gateway adaptation example (offline)
 python examples/rs485-dali-gateway/demo.py
 
-# Run all tests (123 total)
+# Run all tests (127 total)
 python -m unittest discover -s sdk/python/tests
 python -m unittest discover -s server/tests
 python -m unittest discover -s examples/nl-demo/tests
@@ -122,7 +126,7 @@ server, natural-language demo, real-protocol adapter skeletons (DALI/D4i,
 Matter, DMX/sACN), concrete gateway `Transport` implementations (serial/UDP/
 vendor HTTP), automated photobiological/flicker compliance checks
 (IEC 62471, IEEE 1789, IEC TR 61547) and a visual compliance comparison page
-are implemented and tested (123 tests passing).
+(published on GitHub Pages) are implemented and tested (127 tests passing).
 Gateway binding is config-driven; a complete vendor-specific RS485 DALI
 adaptation example is included under `examples/rs485-dali-gateway/`.
 See [ROADMAP.md](ROADMAP.md) and the [specification](docs/lip-v0.1-core-design.md).

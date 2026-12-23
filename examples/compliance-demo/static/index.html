@@ -180,16 +180,26 @@ function initControls(){
 }
 
 async function loadMeta(){
+  if(window.LIP_STATIC_DATA){ META = window.LIP_STATIC_DATA.meta; initControls(); return; }
   const r = await fetch('/api/meta'); META = await r.json(); initControls();
+}
+
+async function fetchCompare(p, l){
+  if(window.LIP_STATIC_DATA){
+    const cached = window.LIP_STATIC_DATA.comparisons[p + '::' + l];
+    if(!cached) throw new Error('No static comparison for ' + p + ' / ' + l);
+    return cached;
+  }
+  const r = await fetch(`/api/compare?profile=${encodeURIComponent(p)}&level=${encodeURIComponent(l)}`);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
 }
 
 async function load(){
   const btn = $('rerun'); btn.disabled = true; btn.textContent = '判定中…';
   try{
     const p = $('profile').value, l = $('level').value;
-    const r = await fetch(`/api/compare?profile=${encodeURIComponent(p)}&level=${encodeURIComponent(l)}`);
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    DATA = await r.json();
+    DATA = await fetchCompare(p, l);
     const prof = META.profiles.find(x => x.key === p);
     $('profileNote').textContent = `${prof.label}：${prof.description}  IEEE 1789 实践：${META.levels.find(x=>x.key===l).label}。`;
     render();

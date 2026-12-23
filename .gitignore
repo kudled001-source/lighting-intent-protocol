@@ -9,6 +9,9 @@ venv/
 node_modules/
 dist/
 
+# Generated static site (published to the gh-pages branch)
+examples/compliance-demo/site/
+
 # Editors / OS
 .vscode/
 .idea/

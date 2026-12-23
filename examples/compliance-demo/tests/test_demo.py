@@ -5,7 +5,9 @@ Run from repo root:  python -m unittest discover -s examples/compliance-demo/tes
 
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +17,7 @@ sys.path.insert(0, str(_DEMO))
 sys.path.insert(0, str(_REPO / "sdk" / "python"))
 
 import app  # noqa: E402
+import build_static  # noqa: E402
 from fixtures import PROFILES, load_fixtures  # noqa: E402
 
 
@@ -96,6 +99,44 @@ class TestEndpoints(unittest.TestCase):
         result = app.check(req)
         self.assertFalse(result["compliant"])
         self.assertTrue(any(v["code"] == "FLICKER_PSTLM_FAIL" for v in result["errors"]))
+
+
+class TestStaticBuild(unittest.TestCase):
+    """The GitHub Pages build must precompute real checker output, not samples."""
+
+    def test_payload_covers_all_profile_level_pairs(self):
+        payload = build_static.build_payload()
+        self.assertEqual(payload["meta"], app.meta())
+        self.assertEqual(len(payload["comparisons"]), len(PROFILES) * len(app.LEVELS))
+        for profile in PROFILES:
+            for level in app.LEVELS:
+                key = f"{profile}::{level}"
+                self.assertEqual(payload["comparisons"][key], app.compare(profile, level))
+
+    def test_build_emits_html_and_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_static.build(Path(tmp))
+            html = (out / "index.html").read_text(encoding="utf-8")
+            js = (out / "data.js").read_text(encoding="utf-8")
+            data = json.loads((out / "data.json").read_text(encoding="utf-8"))
+            self.assertIn('<script src="data.js"></script>', html)
+            self.assertIn("window.LIP_STATIC_DATA", html)
+            self.assertTrue(js.startswith("window.LIP_STATIC_DATA = "))
+            self.assertEqual(len(data["comparisons"]), 6)
+            self.assertEqual(json.loads(js.strip().removeprefix("window.LIP_STATIC_DATA = ").removesuffix(";")), data)
+
+    def test_html_supports_static_and_live_modes(self):
+        html = (app.static_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn("window.LIP_STATIC_DATA", html)
+        self.assertIn("fetch('/api/meta')", html)
+        self.assertIn("/api/compare?profile=", html)
+
+    def test_script_closing_sequence_is_escaped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = build_static.build(Path(tmp))
+            js = (out / "data.js").read_text(encoding="utf-8")
+            # No raw </script> may appear inside the injected data payload.
+            self.assertNotIn("</script>", js.lower())
 
 
 if __name__ == "__main__":

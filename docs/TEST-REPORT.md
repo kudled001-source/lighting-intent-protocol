@@ -2,9 +2,10 @@
 
 - **项目**：LIP — Lighting Intent Protocol
 - **版本**：v0.1 Draft
-- **测试日期**：2026-12-21
+- **测试日期**：2026-12-21 ~ 2026-12-23
 - **仓库**：https://github.com/kudled001-source/lighting-intent-protocol
-- **对应提交**：v0.1 功能完整 — 真实网关 Transport + 可视化对比 + RS485 厂商适配示例
+- **公开演示页**：https://kudled001-source.github.io/lighting-intent-protocol/
+- **对应提交**：v0.1 功能完整 — 真实网关 Transport + 可视化对比 + RS485 厂商适配示例 + GitHub Pages 静态构建
 
 ---
 
@@ -12,8 +13,8 @@
 
 | 指标 | 结果 |
 |---|---|
-| 测试用例总数 | **123** |
-| 通过 | **123** |
+| 测试用例总数 | **127** |
+| 通过 | **127** |
 | 失败 | 0 |
 | 错误 | 0 |
 | 跳过 | 0 |
@@ -28,9 +29,9 @@
 | 合规判定（新增） | `sdk/python/tests/test_compliance.py` | 28 | 28 | ≈ 200 ms |
 | REST / MCP 服务 | `server/tests` | 7 | 7 | ≈ 1.15 s |
 | 自然语言 Demo | `examples/nl-demo/tests` | 9 | 9 | ≈ 500 ms |
-| 合规可视化 Demo | `examples/compliance-demo/tests` | 11 | 11 | ≈ 2 ms |
-| RS485 厂商适配示例 | `examples/rs485-dali-gateway/tests` | 21 | 21 | ≈ 120 ms |
-| **合计** | | **123** | **123** | **≈ 2.4 s** |
+| 合规可视化 Demo | `examples/compliance-demo/tests` | 15 | 15 | ≈ 61 ms |
+| RS485 厂商适配示例 | `examples/rs485-dali-gateway/tests` | 21 | 21 | ≈ 124 ms |
+| **合计** | | **127** | **127** | **≈ 2.4 s** |
 
 > 说明：各套件首个用例耗时偏高（SDK 首个 ≈115 ms、REST/MCP 首个 ≈786 ms）为模块冷启动开销（jsonschema / FastAPI TestClient 首次初始化），非用例本身逻辑耗时。
 
@@ -162,7 +163,7 @@
 | 71 | `TestEndToEnd.test_full_building_release` | 全楼 release 覆盖全部 6 台设备 | PASS | 39.3 ms |
 | 72 | `TestEndToEnd.test_decision_trace` | 端到端执行产生可解释决策轨迹 | PASS | 40.5 ms |
 
-### 3.4 合规可视化 Demo（11 个，`examples/compliance-demo/tests/test_demo.py`）
+### 3.4 合规可视化 Demo（11 个，`examples/compliance-demo/tests/test_demo.py`；静态构建见 3.7）
 
 验证可视化页面后端：设备夹具覆盖判定空间、图表数据展平、档位/实践对比与自定义检查端点。
 
@@ -234,6 +235,17 @@
 | 122 | `TestEngineIntegration.test_intent_reaches_gateway_as_two_dali_frames` | 意图经路由产生 DAPC + DT8 两帧 | PASS |
 | 123 | `TestEngineIntegration.test_gateway_failure_is_conflict_not_crash` | 网关故障转 conflict 且零动作 | PASS |
 
+### 3.7 GitHub Pages 静态构建（4 个，`examples/compliance-demo/tests`）
+
+验证静态构建脚本预计算的结果与实时 API 完全一致，且页面在同一份源码下兼容静态与在线两种模式（追加编号，避免重排既有用例）。
+
+| 编号 | 用例 | 验证点 | 结果 |
+|---:|---|---|---|
+| 124 | `TestStaticBuild.test_payload_covers_all_profile_level_pairs` | 3 档位 × 2 实践共 6 组结果与 `app.compare()` 逐项一致 | PASS |
+| 125 | `TestStaticBuild.test_build_emits_html_and_data` | 产出 index.html / data.js / data.json 且 JS 数据可解析 | PASS |
+| 126 | `TestStaticBuild.test_html_supports_static_and_live_modes` | 同一 HTML 同时具备静态数据与实时 API 路径 | PASS |
+| 127 | `TestStaticBuild.test_script_closing_sequence_is_escaped` | 注入数据不含裸 `</script>` 序列 | PASS |
+
 ---
 
 ## 4. 协议规则覆盖矩阵
@@ -259,6 +271,7 @@
 | §9.6 可视化对比 | 标准限值曲线、档位/实践切换、图表数据展平 | 73–83 |
 | §7 网关 Transport | 串口/UDP/HTTP 帧编码、错误转译、配置化绑定 | 84–102 |
 | §7 厂商适配 | 私有帧、字节填充、ACK/NAK 重试、全部 DALI 子帧、fail-closed | 103–123 |
+| §9.6 静态发布 | 真实 checker 预计算、静态/在线双模式、HTML 注入安全 | 124–127 |
 
 ---
 
@@ -268,7 +281,7 @@
 # 安装核心依赖
 pip install jsonschema fastapi uvicorn mcp
 
-# 运行全部 123 个测试
+# 运行全部 127 个测试
 python -m unittest discover -s sdk/python/tests -v
 python -m unittest discover -s server/tests -v
 python -m unittest discover -s examples/nl-demo/tests -v
@@ -280,7 +293,7 @@ python -m unittest discover -s examples/rs485-dali-gateway/tests -v
 
 ## 6. 结论与已知限制
 
-**结论**：v0.1 的语义层协议参考实现质量稳定，功能已完整（feature-complete）。123 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射、真实网关 Transport（串口/UDP/HTTP）与配置化绑定、RS485 DALI 网关厂商适配（私有帧、字节填充、ACK/NAK 重试、全部 DALI 子帧）、自然语言端到端链路及合规可视化对比页面，全部通过，无失败、无错误、无跳过。
+**结论**：v0.1 的语义层协议参考实现质量稳定，功能已完整（feature-complete）。127 个用例覆盖校验、分层优先级、TTL、租户隔离、硬约束、光生物安全与频闪合规判定、可解释性、REST/MCP 接口、DALI/Matter/DMX 适配器命令映射、真实网关 Transport（串口/UDP/HTTP）与配置化绑定、RS485 DALI 网关厂商适配（私有帧、字节填充、ACK/NAK 重试、全部 DALI 子帧）、自然语言端到端链路、合规可视化对比页面及 GitHub Pages 静态构建，全部通过，无失败、无错误、无跳过。
 
 **已知限制 / 未覆盖**：
 - **合规判定基于设备上传的测量数据**（`constraints.photometry`），非实时采集；没有测量的设备无法自证合规（fail-closed）。真实光学测量与遥测回流闭环规划于 v0.3。
