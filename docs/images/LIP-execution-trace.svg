@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1120" width="1200" height="1120" font-family="'PingFang SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1e2a44"/>
+      <stop offset="1" stop-color="#2f6df6"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2f6df6"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a9c6b"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d64545"/>
+    </marker>
+    <marker id="arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7688"/>
+    </marker>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1e2a44" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="1120" fill="#f5f7fa"/>
+  <rect x="0" y="0" width="1200" height="86" fill="url(#hdr)"/>
+  <text x="52" y="44" fill="#ffffff" font-size="25" font-weight="700">LIP · 意图执行时序与决策轨迹</text>
+  <text x="52" y="70" fill="#dbe7ff" font-size="14">从一句「把会议室灯光调成专注模式」到 DALI 帧，每一步都可解释、可追问</text>
+  <rect x="1030" y="28" width="118" height="30" rx="15" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.35"/>
+  <text x="1089" y="48" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">v0.1 Draft</text>
+
+  <!-- ========== Sequence lanes ========== -->
+  <text x="40" y="108" fill="#1a2233" font-size="14" font-weight="700">① 执行时序</text>
+  <text x="1160" y="108" fill="#6b7688" font-size="12" text-anchor="end">时间自上而下 ↓</text>
+
+  <!-- Lane headers -->
+  <g filter="url(#sh)">
+    <rect x="32" y="120" width="170" height="54" rx="10" fill="#ffffff" stroke="#e3e8ef"/>
+    <rect x="222" y="120" width="180" height="54" rx="10" fill="#ffffff" stroke="#e3e8ef"/>
+    <rect x="422" y="120" width="280" height="54" rx="10" fill="#ffffff" stroke="#c7dafc" stroke-width="1.5"/>
+    <rect x="722" y="120" width="220" height="54" rx="10" fill="#ffffff" stroke="#e3e8ef"/>
+    <rect x="962" y="120" width="206" height="54" rx="10" fill="#ffffff" stroke="#e3e8ef"/>
+  </g>
+  <rect x="32" y="120" width="170" height="4" rx="2" fill="#2f6df6"/>
+  <rect x="222" y="120" width="180" height="4" rx="2" fill="#5b8def"/>
+  <rect x="422" y="120" width="280" height="4" rx="2" fill="#1e2a44"/>
+  <rect x="722" y="120" width="220" height="4" rx="2" fill="#5b8def"/>
+  <rect x="962" y="120" width="206" height="4" rx="2" fill="#1a9c6b"/>
+
+  <text x="117" y="146" fill="#1a2233" font-size="13" font-weight="700" text-anchor="middle">调用方</text>
+  <text x="117" y="164" fill="#6b7688" font-size="11" text-anchor="middle">AI Agent / 人</text>
+  <text x="312" y="146" fill="#1a2233" font-size="13" font-weight="700" text-anchor="middle">Agent 接口层</text>
+  <text x="312" y="164" fill="#6b7688" font-size="11" text-anchor="middle">MCP / REST</text>
+  <text x="562" y="146" fill="#1a2233" font-size="13" font-weight="700" text-anchor="middle">LIP Core</text>
+  <text x="562" y="164" fill="#6b7688" font-size="11" text-anchor="middle">校验 · 消解 · 合规</text>
+  <text x="832" y="146" fill="#1a2233" font-size="13" font-weight="700" text-anchor="middle">Adapter + Transport</text>
+  <text x="832" y="164" fill="#6b7688" font-size="11" text-anchor="middle">语义 → 总线帧</text>
+  <text x="1065" y="146" fill="#1a2233" font-size="13" font-weight="700" text-anchor="middle">真实网关 / 灯具</text>
+  <text x="1065" y="164" fill="#6b7688" font-size="11" text-anchor="middle">DALI / Matter / DMX</text>
+
+  <!-- Lifelines -->
+  <line x1="117" y1="174" x2="117" y2="712" stroke="#d8e0ec" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="312" y1="174" x2="312" y2="712" stroke="#d8e0ec" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="562" y1="174" x2="562" y2="278" stroke="#d8e0ec" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="832" y1="174" x2="832" y2="556" stroke="#d8e0ec" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="1065" y1="174" x2="1065" y2="672" stroke="#d8e0ec" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+  <!-- Step 1 -->
+  <line x1="117" y1="218" x2="306" y2="218" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="212" y="206" fill="#1e2a44" font-size="12" font-weight="600" text-anchor="middle">lip.apply_intent(intent)</text>
+  <text x="212" y="237" fill="#6b7688" font-size="11" text-anchor="middle">intent_id · tenant · tier · value</text>
+
+  <!-- Step 2 -->
+  <line x1="312" y1="266" x2="556" y2="266" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="434" y="254" fill="#1e2a44" font-size="12" font-weight="600" text-anchor="middle">JSON Schema + 语义校验</text>
+  <text x="434" y="285" fill="#6b7688" font-size="11" text-anchor="middle">TTL / expires_at 过期检查</text>
+
+  <!-- Core internal C1 -->
+  <g filter="url(#sh)">
+    <rect x="437" y="300" width="250" height="68" rx="9" fill="#ffffff" stroke="#c7dafc"/>
+  </g>
+  <rect x="437" y="300" width="5" height="68" rx="2" fill="#2f6df6"/>
+  <text x="454" y="322" fill="#1a2233" font-size="13" font-weight="700">① 作用域与能力匹配</text>
+  <text x="454" y="342" fill="#6b7688" font-size="11">_resolve_devices() · tenant 树形作用域</text>
+  <text x="454" y="359" fill="#6b7688" font-size="11">supports(intent) · 不符者入 rejected</text>
+  <line x1="562" y1="368" x2="562" y2="388" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Core internal C2 -->
+  <g filter="url(#sh)">
+    <rect x="437" y="392" width="250" height="86" rx="9" fill="#ffffff" stroke="#c7dafc"/>
+  </g>
+  <rect x="437" y="392" width="5" height="86" rx="2" fill="#1e2a44"/>
+  <text x="454" y="414" fill="#1a2233" font-size="13" font-weight="700">② 分层冲突消解</text>
+  <text x="454" y="434" fill="#6b7688" font-size="11">_winner_for() 按 (tier, source, time)</text>
+  <text x="454" y="451" fill="#1e2a44" font-size="11" font-weight="600">0 safety &gt; 1 policy &gt; 2 user &gt; 3 AI</text>
+  <text x="454" y="468" fill="#d64545" font-size="11">平局 / 被压制 → conflicts，不覆盖</text>
+  <line x1="562" y1="478" x2="562" y2="496" stroke="#1a9c6b" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <!-- Core internal C3 (compliance) -->
+  <g filter="url(#sh)">
+    <rect x="437" y="500" width="250" height="82" rx="9" fill="#eef9f4" stroke="#1a9c6b" stroke-width="1.5"/>
+  </g>
+  <rect x="437" y="500" width="5" height="82" rx="2" fill="#1a9c6b"/>
+  <text x="454" y="522" fill="#126a49" font-size="13" font-weight="700">③ 光生物安全与频闪合规</text>
+  <text x="454" y="542" fill="#3c6b5a" font-size="11">ComplianceChecker.check(cap, winner)</text>
+  <text x="454" y="559" fill="#3c6b5a" font-size="11">IEC 62471 · IEEE 1789 · PstLM · SVM</text>
+  <text x="454" y="576" fill="#d64545" font-size="11">缺测量 / 超限 → [code] fail-closed</text>
+
+  <!-- Step 6 -->
+  <line x1="687" y1="540" x2="826" y2="540" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="756" y="528" fill="#1e2a44" font-size="12" font-weight="600" text-anchor="middle">adapter.map()</text>
+  <text x="756" y="558" fill="#6b7688" font-size="11" text-anchor="middle">DeviceCommand</text>
+
+  <!-- Adapter box -->
+  <g filter="url(#sh)">
+    <rect x="714" y="580" width="236" height="34" rx="8" fill="#eaf1ff" stroke="#c7dafc"/>
+  </g>
+  <text x="832" y="601" fill="#1e2a44" font-size="10.5" font-weight="600" text-anchor="middle">protocol · address · opcode · raw.frame</text>
+
+  <!-- Step 7 -->
+  <line x1="832" y1="614" x2="832" y2="632" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="832" y1="636" x2="1059" y2="636" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="948" y="624" fill="#1e2a44" font-size="12" font-weight="600" text-anchor="middle">Transport.send()</text>
+  <text x="948" y="654" fill="#6b7688" font-size="11" text-anchor="middle">DALI [24,156] + DT8 [24,252,0,250]</text>
+
+  <!-- Gateway box -->
+  <g filter="url(#sh)">
+    <rect x="972" y="668" width="186" height="34" rx="8" fill="#eef9f4" stroke="#a8dfc8"/>
+  </g>
+  <text x="1065" y="689" fill="#126a49" font-size="11" font-weight="600" text-anchor="middle">ACK / NAK · TransportError</text>
+
+  <!-- Step 8 return -->
+  <path d="M 1065 706 L 1065 720 L 117 720 L 117 712" fill="none" stroke="#6b7688" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrM)"/>
+  <rect x="430" y="708" width="350" height="24" rx="6" fill="#f5f7fa"/>
+  <text x="605" y="724" fill="#4a576b" font-size="11" font-weight="600" text-anchor="middle">ExecutionPlan + trace → lip.explain(intent_id)</text>
+
+  <!-- ========== Trace panel ========== -->
+  <rect x="32" y="748" width="1136" height="348" rx="12" fill="#ffffff" stroke="#e3e8ef" filter="url(#sh)"/>
+  <rect x="32" y="748" width="1136" height="42" rx="12" fill="#1e2a44"/>
+  <rect x="32" y="778" width="1136" height="12" fill="#1e2a44"/>
+  <text x="54" y="775" fill="#ffffff" font-size="14" font-weight="700">② 决策轨迹 · ExecutionPlan.trace（真实字段）</text>
+  <text x="1146" y="775" fill="#c7dafc" font-size="11" text-anchor="end">每次执行都留下可事后追问的理由</text>
+
+  <!-- Column 1: ExecutionPlan -->
+  <rect x="50" y="806" width="356" height="274" rx="9" fill="#f8fafd" stroke="#e3e8ef"/>
+  <rect x="50" y="806" width="356" height="32" rx="9" fill="#eaf1ff"/>
+  <rect x="50" y="826" width="356" height="12" fill="#eaf1ff"/>
+  <text x="66" y="827" fill="#1e2a44" font-size="12" font-weight="700">ExecutionPlan（返回给调用方）</text>
+  <g font-size="11.5">
+    <text x="66" y="860" fill="#6b7688">intent_id</text>
+    <text x="206" y="860" fill="#1a2233" font-family="Consolas,monospace">"i-focus-01"</text>
+    <text x="66" y="882" fill="#6b7688">status</text>
+    <text x="206" y="882" fill="#1a9c6b" font-weight="700" font-family="Consolas,monospace">"applied" / "conflict"</text>
+    <text x="66" y="904" fill="#6b7688">targets</text>
+    <text x="206" y="904" fill="#1a2233" font-family="Consolas,monospace">[设备 ID 列表]</text>
+    <text x="66" y="926" fill="#6b7688">actions</text>
+    <text x="206" y="926" fill="#1a2233" font-family="Consolas,monospace">[Action → DeviceCommand]</text>
+    <text x="66" y="948" fill="#6b7688">reason</text>
+    <text x="206" y="948" fill="#1a2233" font-family="Consolas,monospace">"Applied illuminance to 2…"</text>
+    <text x="66" y="970" fill="#6b7688">conflicts</text>
+    <text x="206" y="970" fill="#d64545" font-family="Consolas,monospace">["设备: [代码] 原因"]</text>
+    <text x="66" y="992" fill="#6b7688">suggestions</text>
+    <text x="206" y="992" fill="#1a2233" font-family="Consolas,monospace">["提高 tier 或换合规设备"]</text>
+    <line x1="66" y1="1008" x2="390" y2="1008" stroke="#e3e8ef"/>
+    <text x="66" y="1030" fill="#1e2a44" font-size="11" font-weight="600">status = applied 仅当 actions 非空且无 conflicts</text>
+    <text x="66" y="1052" fill="#6b7688" font-size="11">任何拒绝都带 reason / conflicts / suggestions</text>
+  </g>
+
+  <!-- Column 2: trace fields -->
+  <rect x="422" y="806" width="356" height="274" rx="9" fill="#f8fafd" stroke="#e3e8ef"/>
+  <rect x="422" y="806" width="356" height="32" rx="9" fill="#eef9f4"/>
+  <rect x="422" y="826" width="356" height="12" fill="#eef9f4"/>
+  <text x="438" y="827" fill="#126a49" font-size="12" font-weight="700">trace（决策明细）</text>
+  <g font-size="11.5" font-family="Consolas,monospace">
+    <text x="438" y="860" fill="#6b7688">tier</text>
+    <text x="562" y="860" fill="#1a2233">3 (AI) · 0 safety 不可覆盖</text>
+    <text x="438" y="882" fill="#6b7688">source</text>
+    <text x="562" y="882" fill="#1a2233">"agent" / "user" / "policy"</text>
+    <text x="438" y="904" fill="#6b7688">user_reason</text>
+    <text x="562" y="904" fill="#1a2233">"把会议室调成专注模式"</text>
+    <text x="438" y="926" fill="#6b7688">rejected</text>
+    <text x="562" y="926" fill="#1a2233">[作用域 / 能力不符的设备]</text>
+  </g>
+  <text x="438" y="954" fill="#1e2a44" font-size="11.5" font-weight="700" font-family="Consolas,monospace">devices[]  每台目标设备一条</text>
+  <g font-size="11" font-family="Consolas,monospace">
+    <text x="454" y="976" fill="#6b7688">├ device</text>
+    <text x="590" y="976" fill="#1a2233">urn:lip:t:...</text>
+    <text x="454" y="997" fill="#6b7688">├ winner</text>
+    <text x="590" y="997" fill="#1a2233">胜出 intent_id</text>
+    <text x="454" y="1018" fill="#6b7688">├ compliance</text>
+    <text x="590" y="1018" fill="#126a49">report (checks / errors)</text>
+    <text x="454" y="1039" fill="#6b7688">└ candidates</text>
+    <text x="590" y="1039" fill="#1a2233">[{id, tier, source}]</text>
+  </g>
+  <text x="438" y="1063" fill="#6b7688" font-size="11">→ 存为 explain(intent_id)，可随时回放</text>
+
+  <!-- Column 3: fail-closed branches -->
+  <rect x="794" y="806" width="356" height="274" rx="9" fill="#fff8f8" stroke="#f0d5d5"/>
+  <rect x="794" y="806" width="356" height="32" rx="9" fill="#fdecec"/>
+  <rect x="794" y="826" width="356" height="12" fill="#fdecec"/>
+  <text x="810" y="827" fill="#a83232" font-size="12" font-weight="700">三条 fail-closed 分支（绝不静默覆盖）</text>
+
+  <circle cx="813" cy="862" r="9" fill="#d64545"/>
+  <text x="813" y="866" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">1</text>
+  <text x="832" y="860" fill="#1a2233" font-size="12" font-weight="600">安全 / 策略压制</text>
+  <text x="832" y="878" fill="#6b7688" font-size="11">tier 0/1 意图胜出 → 不覆盖，记入 conflicts</text>
+
+  <circle cx="813" cy="914" r="9" fill="#d64545"/>
+  <text x="813" y="918" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">2</text>
+  <text x="832" y="912" fill="#1a2233" font-size="12" font-weight="600">合规不通过 / 缺测量</text>
+  <text x="832" y="930" fill="#6b7688" font-size="11">[IEC62471 / IEEE1789 / PstLM / SVM] 拒绝</text>
+
+  <circle cx="813" cy="966" r="9" fill="#d64545"/>
+  <text x="813" y="970" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">3</text>
+  <text x="832" y="964" fill="#1a2233" font-size="12" font-weight="600">平局无法确定性收敛</text>
+  <text x="832" y="982" fill="#6b7688" font-size="11">同 rank 不同语义 → 提示设不同 tier / source</text>
+
+  <line x1="810" y1="1002" x2="1134" y2="1002" stroke="#f0d5d5"/>
+  <text x="810" y="1024" fill="#a83232" font-size="11" font-weight="600">网关异常同样转 conflict，不会误报成功</text>
+  <text x="810" y="1046" fill="#6b7688" font-size="11">所有异常经 LIPError 收敛为可解释结果</text>
+</svg>

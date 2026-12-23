@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840" font-family="'PingFang SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <defs>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1e2a44"/>
+      <stop offset="1" stop-color="#2f6df6"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2f6df6"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a9c6b"/>
+    </marker>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1e2a44" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="840" fill="#f5f7fa"/>
+  <rect x="0" y="0" width="1200" height="86" fill="url(#hdr)"/>
+  <text x="52" y="44" fill="#ffffff" font-size="25" font-weight="700">LIP · 分层架构</text>
+  <text x="52" y="70" fill="#dbe7ff" font-size="14">AI 语义层照明控制协议 —— 不替代 DALI / Matter / DMX，而是架在其之上</text>
+  <rect x="1030" y="28" width="118" height="30" rx="15" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-opacity="0.35"/>
+  <text x="1089" y="48" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">v0.1 Draft</text>
+
+  <!-- Layer 1: Actors -->
+  <g filter="url(#sh)">
+    <rect x="52" y="114" width="846" height="76" rx="12" fill="#ffffff" stroke="#e3e8ef"/>
+  </g>
+  <rect x="52" y="114" width="6" height="76" rx="3" fill="#2f6df6"/>
+  <text x="78" y="140" fill="#1a2233" font-size="15" font-weight="700">调用方</text>
+  <text x="78" y="166" fill="#6b7688" font-size="12">表达「想要什么」，不关心地址与通道</text>
+  <rect x="470" y="130" width="196" height="44" rx="9" fill="#eaf1ff" stroke="#c7dafc"/>
+  <text x="568" y="157" fill="#1e2a44" font-size="14" font-weight="600" text-anchor="middle">AI Agent / LLM</text>
+  <rect x="682" y="130" width="196" height="44" rx="9" fill="#eaf1ff" stroke="#c7dafc"/>
+  <text x="780" y="157" fill="#1e2a44" font-size="14" font-weight="600" text-anchor="middle">人 / 楼宇管理系统</text>
+
+  <line x1="475" y1="190" x2="475" y2="214" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="492" y="206" fill="#2f6df6" font-size="12" font-weight="600">intent / capability 查询</text>
+
+  <!-- Layer 2: Interfaces -->
+  <g filter="url(#sh)">
+    <rect x="52" y="216" width="846" height="80" rx="12" fill="#ffffff" stroke="#e3e8ef"/>
+  </g>
+  <rect x="52" y="216" width="6" height="80" rx="3" fill="#5b8def"/>
+  <text x="78" y="243" fill="#1a2233" font-size="15" font-weight="700">Agent 接口层</text>
+  <text x="78" y="269" fill="#6b7688" font-size="12">AI 原生工具 + 参考实现</text>
+  <rect x="344" y="232" width="172" height="48" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="430" y="253" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">MCP Server</text>
+  <text x="430" y="270" fill="#6b7688" font-size="11" text-anchor="middle">5 个工具</text>
+  <rect x="530" y="232" width="172" height="48" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="616" y="253" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">REST API</text>
+  <text x="616" y="270" fill="#6b7688" font-size="11" text-anchor="middle">6 个端点</text>
+  <rect x="716" y="232" width="162" height="48" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="797" y="253" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">自然语言 Demo</text>
+  <text x="797" y="270" fill="#6b7688" font-size="11" text-anchor="middle">规则 / LLM 解析</text>
+
+  <line x1="475" y1="296" x2="475" y2="320" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="492" y="312" fill="#2f6df6" font-size="12" font-weight="600">JSON Schema 校验后的 intent</text>
+
+  <!-- Layer 3: LIP Core -->
+  <g filter="url(#sh)">
+    <rect x="52" y="322" width="846" height="168" rx="12" fill="#ffffff" stroke="#c7dafc" stroke-width="1.5"/>
+  </g>
+  <rect x="52" y="322" width="6" height="168" rx="3" fill="#2f6df6"/>
+  <text x="78" y="350" fill="#1a2233" font-size="16" font-weight="700">LIP Core · 语义核心</text>
+  <text x="78" y="372" fill="#6b7688" font-size="12">能力先于控制 · 安全即协议 · 决策可解释</text>
+
+  <rect x="78" y="390" width="186" height="52" rx="9" fill="#eaf1ff" stroke="#c7dafc"/>
+  <text x="171" y="412" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">Capability</text>
+  <text x="171" y="430" fill="#6b7688" font-size="11" text-anchor="middle">能力 / 光学测量 / 约束</text>
+
+  <rect x="278" y="390" width="186" height="52" rx="9" fill="#eaf1ff" stroke="#c7dafc"/>
+  <text x="371" y="412" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">Intent</text>
+  <text x="371" y="430" fill="#6b7688" font-size="11" text-anchor="middle">目标 / TTL / 作用域</text>
+
+  <rect x="478" y="390" width="186" height="52" rx="9" fill="#eaf1ff" stroke="#c7dafc"/>
+  <text x="571" y="412" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">冲突消解</text>
+  <text x="571" y="430" fill="#6b7688" font-size="11" text-anchor="middle">(tier, source, time)</text>
+
+  <rect x="678" y="390" width="198" height="52" rx="9" fill="#eaf1ff" stroke="#c7dafc"/>
+  <text x="777" y="412" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">Explain / Release</text>
+  <text x="777" y="430" fill="#6b7688" font-size="11" text-anchor="middle">理由轨迹 / 回落</text>
+
+  <rect x="78" y="454" width="798" height="24" rx="6" fill="#f5f7fa"/>
+  <text x="477" y="470" fill="#4a5872" font-size="11" text-anchor="middle">tier 0 safety &gt; 1 policy &gt; 2 user &gt; 3 AI   ·   tenant 树形作用域   ·   Context / Adaptive 闭环（v0.2 / v0.3 规划）</text>
+
+  <line x1="475" y1="490" x2="475" y2="514" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="492" y="506" fill="#2f6df6" font-size="12" font-weight="600">DeviceCommand {protocol, address, opcode, raw.frame}</text>
+
+  <!-- Layer 4: Adapters -->
+  <g filter="url(#sh)">
+    <rect x="52" y="516" width="846" height="96" rx="12" fill="#ffffff" stroke="#e3e8ef"/>
+  </g>
+  <rect x="52" y="516" width="6" height="96" rx="3" fill="#5b8def"/>
+  <text x="78" y="543" fill="#1a2233" font-size="15" font-weight="700">协议适配器</text>
+  <text x="78" y="568" fill="#6b7688" font-size="12">语义参数 →</text>
+  <text x="78" y="586" fill="#6b7688" font-size="12">总线命令</text>
+  <rect x="278" y="534" width="144" height="60" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="350" y="559" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">DALI / D4i</text>
+  <text x="350" y="578" fill="#6b7688" font-size="11" text-anchor="middle">DAPC + DT8</text>
+  <rect x="434" y="534" width="144" height="60" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="506" y="559" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">Matter</text>
+  <text x="506" y="578" fill="#6b7688" font-size="11" text-anchor="middle">Clusters</text>
+  <rect x="590" y="534" width="144" height="60" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="662" y="559" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">DMX / sACN</text>
+  <text x="662" y="578" fill="#6b7688" font-size="11" text-anchor="middle">Universe / CH</text>
+  <rect x="746" y="534" width="130" height="60" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="811" y="559" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">Vendor Bus</text>
+  <text x="811" y="578" fill="#6b7688" font-size="11" text-anchor="middle">自定义 Adapter</text>
+
+  <line x1="475" y1="612" x2="475" y2="636" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="492" y="628" fill="#2f6df6" font-size="12" font-weight="600">frame bytes / 私有帧</text>
+
+  <!-- Layer 5: Transport -->
+  <g filter="url(#sh)">
+    <rect x="52" y="638" width="846" height="92" rx="12" fill="#ffffff" stroke="#e3e8ef"/>
+  </g>
+  <rect x="52" y="638" width="6" height="92" rx="3" fill="#5b8def"/>
+  <text x="78" y="665" fill="#1a2233" font-size="15" font-weight="700">网关 Transport</text>
+  <text x="78" y="690" fill="#6b7688" font-size="12">厂商唯一需要</text>
+  <text x="78" y="708" fill="#6b7688" font-size="12">接入的点</text>
+  <rect x="278" y="656" width="144" height="56" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="350" y="689" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">Serial / RS485</text>
+  <rect x="434" y="656" width="144" height="56" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="506" y="689" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">UDP</text>
+  <rect x="590" y="656" width="144" height="56" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="662" y="689" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">HTTP</text>
+  <rect x="746" y="656" width="130" height="56" rx="9" fill="#f5f7fa" stroke="#dfe6f0"/>
+  <text x="811" y="689" fill="#1e2a44" font-size="13" font-weight="600" text-anchor="middle">厂商私有</text>
+
+  <line x1="475" y1="730" x2="475" y2="752" stroke="#2f6df6" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="492" y="746" fill="#2f6df6" font-size="12" font-weight="600">物理总线 · ACK/NAK · 重传</text>
+
+  <!-- Layer 6: Physical -->
+  <g filter="url(#sh)">
+    <rect x="52" y="754" width="846" height="62" rx="12" fill="#1e2a44"/>
+  </g>
+  <text x="475" y="791" fill="#ffffff" font-size="15" font-weight="600" text-anchor="middle">真实网关 / 灯具 · DALI 总线 · Matter 设备 · DMX 通道</text>
+
+  <!-- Right column: compliance cross-cutting concern -->
+  <g filter="url(#sh)">
+    <rect x="926" y="216" width="222" height="454" rx="12" fill="#ffffff" stroke="#a8dfc9" stroke-width="1.5"/>
+  </g>
+  <rect x="926" y="216" width="222" height="48" rx="12" fill="#e8f7f0"/>
+  <rect x="926" y="252" width="222" height="12" fill="#e8f7f0"/>
+  <text x="1037" y="246" fill="#12694a" font-size="14" font-weight="700" text-anchor="middle">安全与合规（横切）</text>
+
+  <text x="946" y="292" fill="#1a2233" font-size="12" font-weight="700">自动判定 · 落地前执行</text>
+  <rect x="944" y="304" width="186" height="34" rx="7" fill="#f5f7fa" stroke="#e3e8ef"/>
+  <text x="1037" y="326" fill="#1e2a44" font-size="12" text-anchor="middle">IEC 62471 蓝光风险组</text>
+  <rect x="944" y="346" width="186" height="34" rx="7" fill="#f5f7fa" stroke="#e3e8ef"/>
+  <text x="1037" y="368" fill="#1e2a44" font-size="12" text-anchor="middle">IEEE 1789 频闪曲线</text>
+  <rect x="944" y="388" width="186" height="34" rx="7" fill="#f5f7fa" stroke="#e3e8ef"/>
+  <text x="1037" y="410" fill="#1e2a44" font-size="12" text-anchor="middle">PstLM ≤ 1.0 / SVM ≤ 1.0</text>
+
+  <line x1="944" y1="442" x2="1130" y2="442" stroke="#e3e8ef"/>
+  <text x="946" y="468" fill="#1a2233" font-size="12" font-weight="700">硬规则</text>
+  <circle cx="952" cy="490" r="4" fill="#1a9c6b"/>
+  <text x="964" y="494" fill="#4a5872" font-size="11.5">tier 0 safety 不可覆盖</text>
+  <circle cx="952" cy="516" r="4" fill="#d64545"/>
+  <text x="964" y="520" fill="#4a5872" font-size="11.5">缺测量数据 → fail-closed</text>
+  <circle cx="952" cy="542" r="4" fill="#1a9c6b"/>
+  <text x="964" y="546" fill="#4a5872" font-size="11.5">虚标检测（声明 vs 实测）</text>
+
+  <rect x="944" y="568" width="186" height="84" rx="8" fill="#fff4e6" stroke="#f3d3a8"/>
+  <text x="1037" y="590" fill="#a35c0b" font-size="11.5" font-weight="700" text-anchor="middle">可视化对比页</text>
+  <text x="1037" y="610" fill="#7d5a2b" font-size="10.5" text-anchor="middle">kudled001-source.github.io</text>
+  <text x="1037" y="626" fill="#7d5a2b" font-size="10.5" text-anchor="middle">/lighting-intent-protocol/</text>
+  <text x="1037" y="642" fill="#7d5a2b" font-size="10" text-anchor="middle">真实 checker 输出驱动</text>
+
+  <!-- Dashed links from compliance column to core / adapters -->
+  <line x1="926" y1="406" x2="898" y2="406" stroke="#1a9c6b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrG)"/>
+  <line x1="926" y1="564" x2="898" y2="564" stroke="#1a9c6b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrG)"/>
+
+  <text x="52" y="830" fill="#6b7688" font-size="11">LIP v0.1 · 开放语义层协议 · Apache-2.0 · github.com/kudled001-source/lighting-intent-protocol</text>
+</svg>
