@@ -9,7 +9,7 @@ intent to execution across DALI, Matter, DMX and more.
 
 **Live demo:** [Compliance visual comparison](https://kudled001-source.github.io/lighting-intent-protocol/) — IEC 62471 / IEEE 1789 / PstLM / SVM charts driven by the real checker (GitHub Pages).
 
-**Introduction (中文):** [AI 会调光，但不懂「我要专注」——LIP 补上照明协议的语义层](docs/LIP-INTRO.md)
+**Introduction (中文):** [AI 会调光，但不懂「我要专注」——LIP 补上照明协议的语义层](docs/LIP-INTRO.md) · [PDF 版](docs/LIP-INTRO.pdf)
 
 ## Why LIP
 
