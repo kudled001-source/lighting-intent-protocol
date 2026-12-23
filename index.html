@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIP · 合规判定可视化对比</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1a2233; --muted:#6b7688;
+    --line:#e3e8ef; --accent:#2f6df6; --accent-soft:#eaf1ff;
+    --ok:#1a9c6b; --ok-soft:#e8f7f0; --warn:#d98324; --warn-soft:#fff4e6;
+    --bad:#d64545; --bad-soft:#fdecec; --shadow:0 2px 12px rgba(30,50,90,.06);
+    --grid:#eef2f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.55}
+  header{background:linear-gradient(120deg,#1e2a44,#2f6df6);color:#fff;padding:22px 32px}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header p{margin:6px 0 0;opacity:.85;font-size:13px}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+    padding:2px 10px;border-radius:20px;font-size:11px;margin-left:10px;vertical-align:middle}
+  .wrap{max-width:1280px;margin:22px auto;padding:0 24px}
+  .flow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap;margin-bottom:16px}
+  .flow b{color:var(--accent);font-weight:600}
+  .flow span.arw{color:#b8c2d0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:14px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .card h2 small{font-size:11px;color:var(--muted);font-weight:400;margin-left:auto}
+  .pad{padding:16px 18px}
+  select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;background:#fff;outline:none}
+  select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  label.ctl{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);min-width:190px}
+  label.ctl b{font-size:12px;color:var(--ink)}
+  .controls{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+  .btn{cursor:pointer;border:none;border-radius:9px;font-size:13px;font-family:inherit;padding:9px 18px;
+    background:var(--accent);color:#fff;font-weight:600}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .profile-note{font-size:12px;color:var(--muted);margin-top:12px;padding:9px 12px;background:#f8fafd;border-radius:8px;border:1px solid var(--line)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .stat .k{font-size:11px;color:var(--muted)}
+  .stat .v{font-size:26px;font-weight:700;line-height:1.2;margin-top:4px}
+  .stat.ok .v{color:var(--ok)} .stat.bad .v{color:var(--bad)} .stat.warn .v{color:var(--warn)}
+  .chart{width:100%;height:auto;display:block}
+  .legend{font-size:11px;color:var(--muted);margin-top:8px;padding:0 18px 14px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:11px;color:var(--muted);font-weight:600;background:#f8fafd;position:sticky;top:0}
+  tbody tr{cursor:pointer} tbody tr:hover{background:var(--accent-soft)}
+  tbody tr.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .code{font-family:"SFMono-Regular",Consolas,monospace;font-size:10.5px;color:#6b7688}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .viol{border-left:3px solid var(--bad);background:var(--bad-soft);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:8px;font-size:12px}
+  .viol.warn{border-color:var(--warn);background:var(--warn-soft)}
+  .viol b{display:block;font-size:11px;margin-bottom:2px}
+  pre{background:#1e2a44;color:#dbe7ff;border-radius:10px;padding:14px;font-size:11.5px;line-height:1.6;
+    overflow:auto;max-height:420px;margin:0;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+  .empty{color:var(--muted);font-size:12px;padding:8px 0}
+  .err{background:var(--bad-soft);color:var(--bad);padding:12px 16px;border-radius:10px;margin-bottom:16px;display:none}
+  @media(max-width:900px){.two,.detail-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>LIP · 合规判定可视化对比 <span class="badge">v0.1 DEMO</span></h1>
+  <p>8 台灯具的真实光学测量 → 调用 ComplianceChecker 逐项判定 → 在标准限值曲线上直观对比。</p>
+</header>
+<div class="wrap">
+  <div class="flow">
+    <b>光学测量</b><span class="arw">→</span><b>IEC 62471 / IEEE 1789 / PstLM / SVM</b><span class="arw">→</span>
+    <b>ComplianceChecker</b><span class="arw">→</span><b>限值曲线可视化</b>
+  </div>
+
+  <div id="err" class="err"></div>
+
+  <div class="card">
+    <h2><span class="dot"></span>对比条件</h2>
+    <div class="pad">
+      <div class="controls">
+        <label class="ctl"><b>意图档位</b>
+          <select id="profile"></select>
+        </label>
+        <label class="ctl"><b>IEEE 1789 实践</b>
+          <select id="level"></select>
+        </label>
+        <button class="btn" id="rerun">重新判定</button>
+      </div>
+      <div class="profile-note" id="profileNote"></div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2><span class="dot"></span>IEEE 1789 频闪裕度对比
+      <small>横轴：调制频率（对数）· 纵轴：波动深度 PF%（对数）· 曲线下方为合规区</small></h2>
+    <svg id="flickerChart" class="chart" viewBox="0 0 900 380" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend" id="flickerLegend"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>IEC 62471 蓝光危害风险分级
+      <small>横轴：蓝光加权辐亮度 L_B（对数）· 色带为 RG0–RG3 分区</small></h2>
+    <svg id="rgChart" class="chart" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend" id="rgLegend"></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2><span class="dot"></span>PstLM 对比 <small>IEC TR 61547-1 · 限值 1.0</small></h2>
+      <svg id="pstChart" class="chart" viewBox="0 0 480 350" preserveAspectRatio="xMidYMin meet"></svg>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>SVM 对比 <small>IEC TR 61547-2 · 限值 1.0</small></h2>
+      <svg id="svmChart" class="chart" viewBox="0 0 480 350" preserveAspectRatio="xMidYMin meet"></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>设备逐项对比 <small>点击任一行查看完整判定报告</small></h2>
+    <div style="overflow:auto;max-height:420px">
+      <table>
+        <thead><tr>
+          <th>设备</th><th>用途</th><th>声明 RG</th><th>实测 RG</th><th>频闪 PF@f</th>
+          <th>PstLM</th><th>SVM</th><th>结论</th><th>问题码</th>
+        </tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="dot"></span>判定详情 <small id="detailName">选择上方设备</small></h2>
+    <div class="pad detail-grid">
+      <div>
+        <div id="violList" class="empty">尚未选择设备。</div>
+      </div>
+      <div><pre id="detailJson">—</pre></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const COL = {ok:'#1a9c6b', warn:'#d98324', bad:'#d64545', ink:'#1a2233', muted:'#6b7688', grid:'#eef2f8', accent:'#2f6df6'};
+let META = null, DATA = null, SELECTED = null;
+
+const short = d => d.id.split(':').pop();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svgEl = (tag, attrs, txt) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+};
+const logx = (v, lo, hi, a, b) => a + (Math.log10(Math.max(v, lo))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(b-a);
+const liny = (v, lo, hi, top, bottom) => bottom - (v-lo)/(hi-lo)*(bottom-top);
+
+function initControls(){
+  META.profiles.forEach(p => {
+    const o = document.createElement('option'); o.value = p.key; o.textContent = p.label; $('profile').appendChild(o);
+  });
+  META.levels.forEach(l => {
+    const o = document.createElement('option'); o.value = l.key; o.textContent = l.label; $('level').appendChild(o);
+  });
+  $('profile').value = 'general'; $('level').value = 'low_risk';
+  $('profile').onchange = load;
+  $('level').onchange = load;
+  $('rerun').onclick = load;
+}
+
+async function loadMeta(){
+  if(window.LIP_STATIC_DATA){ META = window.LIP_STATIC_DATA.meta; initControls(); return; }
+  const r = await fetch('/api/meta'); META = await r.json(); initControls();
+}
+
+async function fetchCompare(p, l){
+  if(window.LIP_STATIC_DATA){
+    const cached = window.LIP_STATIC_DATA.comparisons[p + '::' + l];
+    if(!cached) throw new Error('No static comparison for ' + p + ' / ' + l);
+    return cached;
+  }
+  const r = await fetch(`/api/compare?profile=${encodeURIComponent(p)}&level=${encodeURIComponent(l)}`);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+async function load(){
+  const btn = $('rerun'); btn.disabled = true; btn.textContent = '判定中…';
+  try{
+    const p = $('profile').value, l = $('level').value;
+    DATA = await fetchCompare(p, l);
+    const prof = META.profiles.find(x => x.key === p);
+    $('profileNote').textContent = `${prof.label}：${prof.description}  IEEE 1789 实践：${META.levels.find(x=>x.key===l).label}。`;
+    render();
+  }catch(e){
+    $('err').style.display='block'; $('err').textContent='加载失败：'+e.message;
+  }finally{ btn.disabled=false; btn.textContent='重新判定'; }
+}
+
+function render(){
+  const t = DATA.totals;
+  $('stats').innerHTML = `
+    <div class="stat"><div class="k">参与对比设备</div><div class="v">${t.devices}</div></div>
+    <div class="stat ok"><div class="k">本档位合规</div><div class="v">${t.compliant}</div></div>
+    <div class="stat bad"><div class="k">含阻断错误</div><div class="v">${t.with_errors}</div></div>
+    <div class="stat warn"><div class="k">含警告</div><div class="v">${t.with_warnings}</div></div>`;
+  drawFlicker(); drawRiskGroups(); drawMetric('pst_lm','pstChart','PstLM');
+  drawMetric('svm','svmChart','SVM'); drawTable();
+  if(SELECTED) selectDevice(SELECTED); else selectDevice(DATA.devices[0].id);
+}
+
+/* ---------- IEEE 1789 ---------- */
+function drawFlicker(){
+  const svg = $('flickerChart'); svg.innerHTML = '';
+  const L=70, R=860, T=28, B=330, LO=10, HI=5000, YLO=0.1, YHI=100;
+  const x = v => logx(v,LO,HI,L,R), y = v => liny(v,YLO,YHI,T,B);
+  const which = DATA.level === 'low_risk' ? 'rp1' : 'rp2';
+  const cfg = META.flicker.ieee1789[which];
+  const rateLo = cfg.below_90;
+  const rateHi = cfg['90_to_'+String(cfg.unrestricted_above_hz==1250?1250:3000)];
+  const hiF = cfg.unrestricted_above_hz;
+  const lim = f => f < 90 ? rateLo*f : rateHi*f;
+
+  // grid
+  [10,100,1000].concat(hiF>=3000?[3000]:[]).forEach(f=>{
+    svg.appendChild(svgEl('line',{x1:x(f),y1:T,x2:x(f),y2:B,stroke:COL.grid,'stroke-width':1}));
+    svg.appendChild(svgEl('text',{x:x(f),y:B+18,'text-anchor':'middle',fill:COL.muted,'font-size':11},f+' Hz'));
+  });
+  [0.1,1,10,100].forEach(v=>{
+    svg.appendChild(svgEl('line',{x1:L,y1:y(v),x2:R,y2:y(v),stroke:COL.grid,'stroke-width':1}));
+    svg.appendChild(svgEl('text',{x:L-8,y:y(v)+4,'text-anchor':'end',fill:COL.muted,'font-size':11},v+'%'));
+  });
+
+  // limit curve samples
+  const pts=[];
+  for(let f=LO; f<=hiF; f*=1.06) pts.push([f, Math.min(100, lim(f))]);
+  pts.push([hiF, Math.min(100, lim(hiF))]);
+
+  // pass region (below curve)
+  const pass = pts.map(([f,v])=>`${x(f)},${y(v)}`).join(' ') + ` ${x(hiF)},${B} ${x(LO)},${B}`;
+  svg.appendChild(svgEl('polygon',{points:pass,fill:'#e8f7f0','fill-opacity':.55}));
+  // fail region (above curve, restricted range only)
+  const fail = pts.map(([f,v])=>`${x(f)},${y(v)}`).join(' ') + ` ${x(hiF)},${T} ${x(LO)},${T}`;
+  svg.appendChild(svgEl('polygon',{points:fail,fill:'#fdecec','fill-opacity':.5}));
+  svg.appendChild(svgEl('polyline',{points:pts.map(([f,v])=>`${x(f)},${y(v)}`).join(' '),fill:'none',stroke:COL.bad,'stroke-width':2.5}));
+  // unrestricted band
+  if(hiF<HI){
+    svg.appendChild(svgEl('rect',{x:x(hiF),y:T,width:R-x(hiF),height:B-T,fill:'#f4f7fb'}));
+    svg.appendChild(svgEl('text',{x:(x(hiF)+R)/2,y:T+22,'text-anchor':'middle',fill:COL.muted,'font-size':12},'> '+hiF+' Hz 不设限'));
+  }
+  svg.appendChild(svgEl('text',{x:(L+R)/2,y:B+34,'text-anchor':'middle',fill:COL.muted,'font-size':11},'调制频率 f（Hz，对数）'));
+  svg.appendChild(svgEl('text',{x:16,y:(T+B)/2,'text-anchor':'middle',fill:COL.muted,'font-size':11,transform:`rotate(-90 16 ${(T+B)/2})`},'波动深度 PF%（对数）'));
+
+  // device dots
+  let n=0;
+  DATA.devices.filter(d=>d.flicker_percent!=null && d.flicker_frequency_hz>0).forEach(d=>{
+    const cx=x(d.flicker_frequency_hz), cy=y(Math.max(YLO,Math.min(YHI,d.flicker_percent)));
+    const c=d.flicker_pass?COL.ok:COL.bad;
+    svg.appendChild(svgEl('circle',{cx,cy,r:8,fill:c,'fill-opacity':.18}));
+    svg.appendChild(svgEl('circle',{cx,cy,r:5,fill:c,stroke:'#fff','stroke-width':1.5}));
+    const dy = (n++%2===0)?-12:20;
+    svg.appendChild(svgEl('text',{x:cx,y:cy+dy,'text-anchor':'middle',fill:COL.ink,'font-size':10.5},short(d)));
+  });
+  const missing = DATA.devices.filter(d=>d.flicker_percent==null).map(d=>short(d));
+  $('flickerLegend').innerHTML = `绿点 = 通过 <i style="background:${COL.ok}"></i>　红点 = 超出限值 <i style="background:${COL.bad}"></i>　`
+    + `限值曲线：${which==='rp1'?'RP1 低风险 (0.025f / 0.08f)':'RP2 无可见效应 (0.010f / 0.0333f)'}。`
+    + (missing.length?`　无频闪测量：${esc(missing.join('、'))}（不参与绘图）`:'');
+}
+
+/* ---------- IEC 62471 ---------- */
+function drawRiskGroups(){
+  const svg=$('rgChart'); svg.innerHTML='';
+  const L=70,R=860,LO=1,HI=1e7;
+  const x=v=>logx(v,LO,HI,L,R);
+  const bands=[
+    {g:'RG0',lo:1,hi:100,c:'#e8f7f0',t:'无危害'},
+    {g:'RG1',lo:100,hi:1e4,c:'#f6f9e8',t:'低危害'},
+    {g:'RG2',lo:1e4,hi:4e6,c:'#fff4e6',t:'中危害'},
+    {g:'RG3',lo:4e6,hi:1e7,c:'#fdecec',t:'高危害'},
+  ];
+  bands.forEach(b=>{
+    svg.appendChild(svgEl('rect',{x:x(b.lo),y:48,width:x(b.hi)-x(b.lo),height:76,fill:b.c,stroke:'#fff','stroke-width':1}));
+    svg.appendChild(svgEl('text',{x:(x(b.lo)+x(b.hi))/2,y:72,'text-anchor':'middle',fill:COL.ink,'font-size':13,'font-weight':700},b.g));
+    svg.appendChild(svgEl('text',{x:(x(b.lo)+x(b.hi))/2,y:90,'text-anchor':'middle',fill:COL.muted,'font-size':11},b.t));
+  });
+  [1,100,1e4,1e6,1e7].forEach(v=>{
+    svg.appendChild(svgEl('text',{x:x(v),y:142,'text-anchor':'middle',fill:COL.muted,'font-size':11},v>=1e4?(v/1e4)+'×10⁴':v));
+  });
+  svg.appendChild(svgEl('text',{x:(L+R)/2,y:160,'text-anchor':'middle',fill:COL.muted,'font-size':11},'蓝光加权辐亮度 L_B（W·m⁻²·sr⁻¹，对数）'));
+
+  // measured dots
+  const rows={};
+  DATA.devices.filter(d=>d.lb_w_m2_sr!=null).forEach(d=>{
+    const idx=(rows[d.measured_rg]=(rows[d.measured_rg]||0)+1)-1;
+    const cx=x(d.lb_w_m2_sr), cy=62+(idx%3)*18;
+    svg.appendChild(svgEl('circle',{cx,cy,r:5,fill:COL.accent||'#2f6df6',stroke:'#fff','stroke-width':1.5}));
+    svg.appendChild(svgEl('text',{x:cx,y:cy-9,'text-anchor':'middle',fill:COL.ink,'font-size':10},short(d)));
+  });
+  // declared markers below, with connector when understated
+  DATA.devices.forEach((d,i)=>{
+    if(!d.declared_rg) return;
+    const b=bands.find(b=>b.g===d.declared_rg); if(!b) return;
+    const dx=(x(b.lo)+x(b.hi))/2, dy=190+(i%2)*14;
+    svg.appendChild(svgEl('path',{d:`M ${dx} ${dy} v -6 l -4 -4 h 8 Z`,fill:'#9aa6b8'}));
+    if(d.lb_w_m2_sr!=null && d.measured_rg!==d.declared_rg){
+      svg.appendChild(svgEl('line',{x1:x(d.lb_w_m2_sr),y1:124,x2:dx,y2:dy-10,stroke:COL.bad,'stroke-width':1,'stroke-dasharray':'3 3'}));
+    }
+    svg.appendChild(svgEl('text',{x:dx,y:dy+14,'text-anchor':'middle',fill:COL.muted,'font-size':9.5},short(d)));
+  });
+  $('rgLegend').innerHTML='圆点 = 实测/推算 L_B 所在分区　菱形 = 声明的风险组　红色虚线 = 实测比声明更危险（PHOTOBIO_UNDERSTATED）。';
+}
+
+/* ---------- PstLM / SVM bars ---------- */
+function drawMetric(key, domId, title){
+  const svg=$(domId); svg.innerHTML='';
+  const L=92,R=430,T=16,ROW=39,VMAX=2;
+  const x=v=>L+Math.max(0,Math.min(VMAX,v))/VMAX*(R-L);
+  const req = key==='pst_lm' ? (DATA.profile==='sensitive'?0.5:DATA.profile==='office'?1.0:1.0)
+                             : (DATA.profile==='sensitive'?0.5:DATA.profile==='office'?1.0:1.0);
+  [0,0.5,1,1.5,2].forEach(v=>{
+    svg.appendChild(svgEl('line',{x1:x(v),y1:T,x2:x(v),y2:T+ROW*DATA.devices.length,stroke:COL.grid,'stroke-width':1}));
+    svg.appendChild(svgEl('text',{x:x(v),y:T+ROW*DATA.devices.length+16,'text-anchor':'middle',fill:COL.muted,'font-size':10},v));
+  });
+  svg.appendChild(svgEl('line',{x1:x(1),y1:T,x2:x(1),y2:T+ROW*DATA.devices.length,stroke:COL.bad,'stroke-width':1.5,'stroke-dasharray':'4 3'}));
+  if(req!==1) svg.appendChild(svgEl('line',{x1:x(req),y1:T,x2:x(req),y2:T+ROW*DATA.devices.length,stroke:COL.accent||'#2f6df6','stroke-width':1.5,'stroke-dasharray':'2 3'}));
+
+  DATA.devices.forEach((d,i)=>{
+    const y=T+i*ROW, v=d[key];
+    svg.appendChild(svgEl('text',{x:L-8,y:y+20,'text-anchor':'end',fill:COL.ink,'font-size':10.5},short(d)));
+    if(v==null){
+      svg.appendChild(svgEl('text',{x:L+8,y:y+20,fill:COL.muted,'font-size':10.5},'未测量'));
+    }else{
+      const bad=v>Math.min(1,req), c=bad?COL.bad:COL.ok;
+      svg.appendChild(svgEl('rect',{x:L,y:y+7,width:x(v)-L,height:17,rx:3,fill:c,'fill-opacity':.75}));
+      svg.appendChild(svgEl('text',{x:x(v)+6,y:y+20,fill:c,'font-size':10.5,'font-weight':600},v.toFixed(2)));
+    }
+  });
+  svg.appendChild(svgEl('text',{x:(L+R)/2,y:T+ROW*DATA.devices.length+30,'text-anchor':'middle',fill:COL.muted,'font-size':10},title+'（虚线为限值 1.0）'));
+}
+
+/* ---------- table + detail ---------- */
+function drawTable(){
+  const body=$('tableBody'); body.innerHTML='';
+  DATA.devices.forEach(d=>{
+    const r=d.report, ok=r.compliant, codes=(r.errors||[]).concat(r.warnings||[]).map(v=>v.code);
+    const tr=document.createElement('tr');
+    if(SELECTED===d.id) tr.className='sel';
+    tr.innerHTML=`
+      <td>${esc(short(d))}</td><td>${esc(d.use_case)}</td>
+      <td>${esc(d.declared_rg||'—')}</td>
+      <td>${esc(d.measured_rg||'—')}${d.measured_rg&&d.declared_rg!==d.measured_rg?' ⚠':''}</td>
+      <td>${d.flicker_percent!=null?d.flicker_percent+'% @ '+d.flicker_frequency_hz+'Hz'+(d.flicker_limit==null?' (不限)':''):'—'}</td>
+      <td>${d.pst_lm!=null?d.pst_lm:'—'}</td><td>${d.svm!=null?d.svm:'—'}</td>
+      <td><span class="pill ${ok?'ok':'bad'}">${ok?'合规':'不合规'}</span></td>
+      <td class="code">${esc(codes.join(', ')||'—')}</td>`;
+    tr.onclick=()=>selectDevice(d.id);
+    body.appendChild(tr);
+  });
+}
+
+function selectDevice(id){
+  SELECTED=id;
+  const d=DATA.devices.find(x=>x.id===id); if(!d) return;
+  $('detailName').textContent=d.name+' · '+short(d);
+  const all=(d.report.errors||[]).concat(d.report.warnings||[]);
+  $('violList').innerHTML = d.report.compliant && !all.length
+    ? '<div class="viol" style="border-color:var(--ok);background:var(--ok-soft)"><b>通过</b>本档位下所有检查均通过。</div>'
+    : all.map(v=>`<div class="viol ${v.severity==='warning'?'warn':''}"><b>[${v.severity}] ${esc(v.standard)} · ${esc(v.code)}</b>${esc(v.message)}</div>`).join('')
+      || '<div class="empty">无违规明细。</div>';
+  $('detailJson').textContent=JSON.stringify(d.report,null,2);
+  drawTable();
+}
+
+(async()=>{ try{ await loadMeta(); await load(); }catch(e){ $('err').style.display='block'; $('err').textContent='初始化失败：'+e.message; } })();
+</script>
+</body>
+</html>
